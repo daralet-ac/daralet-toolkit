@@ -10,7 +10,7 @@ namespace DaraletPlayer.Tests {
             return MarketSearch.Filters.Single(f => f.Category == category && f.Param == param).Key;
         }
 
-        private static CorpseItemInfo Sword(double attackMod = 1.12, int tier = 7) {
+        private static CorpseItemInfo Sword(double attackMod = 1.12, int tier = 6) {
             return new CorpseItemInfo {
                 Guid = 1, Name = "Fire Tachi", Value = 5000, Salvageable = true,
                 Item = new MarketListing { ItemName = "Fire Tachi", ItemCategory = "Weapon", WeaponClass = "Martial", ItemTier = tier, WeaponOffense = attackMod, Dps = 210, Spells = new List<string> { "Minor Swift Hunter" } },
@@ -20,7 +20,7 @@ namespace DaraletPlayer.Tests {
         private static CorpseItemInfo Helm() {
             return new CorpseItemInfo {
                 Guid = 2, Name = "Helm", Value = 900, Salvageable = true,
-                Item = new MarketListing { ItemName = "Helm", ItemCategory = "Armor", ArmorWeightClass = "Heavy", ItemTier = 7, ArmorSlots = 2, WardLevel = 40, ArmorAttackMod = 0.06, Coverage = new List<string> { "Head", "Neck" } },
+                Item = new MarketListing { ItemName = "Helm", ItemCategory = "Armor", ArmorWeightClass = "Heavy", ItemTier = 6, ArmorSlots = 2, WardLevel = 40, ArmorAttackMod = 0.06, Coverage = new List<string> { "Head", "Neck" } },
             };
         }
 
@@ -137,7 +137,7 @@ namespace DaraletPlayer.Tests {
 
             Assert.IsTrue(Loot.Matches(rule, Sword()));
             Assert.IsFalse(Loot.Matches(rule, Sword(attackMod: 1.05)), "attack mod 5% is under 10%");
-            Assert.IsFalse(Loot.Matches(rule, Sword(tier: 6)), "API tier 6 is T5 on the Search tab, under T6");
+            Assert.IsFalse(Loot.Matches(rule, Sword(tier: 5)), "T5 is under T6");
             Assert.IsFalse(Loot.Matches(rule, Helm()), "wrong category");
         }
 
@@ -170,7 +170,7 @@ namespace DaraletPlayer.Tests {
         private static CorpseItemInfo Wand(double elemental = 1.08, double restoration = 1.05) {
             return new CorpseItemInfo {
                 Guid = 3, Name = "Fire Wand", Value = 4000,
-                Item = new MarketListing { ItemName = "Fire Wand", ItemCategory = "Weapon", WeaponClass = "WarMagic", ItemTier = 7, ElementalDamageMod = elemental, RestorationMod = restoration, DamageType = "Fire" },
+                Item = new MarketListing { ItemName = "Fire Wand", ItemCategory = "Weapon", WeaponClass = "WarMagic", ItemTier = 6, ElementalDamageMod = elemental, RestorationMod = restoration, DamageType = "Fire" },
             };
         }
 
@@ -387,9 +387,9 @@ namespace DaraletPlayer.Tests {
         [TestMethod]
         public void RollRangesShowForTheRulesTiers() {
             // as PlayerUiRollRanges in daralet-ACE writes it (RollRangesJsonHasTheNamesThePluginReads pins the same names)
-            var ranges = Json.Read<RollRangesInfo>("{\"ranges\":[{\"category\":\"Weapon\",\"stat\":\"AttackMod\",\"tier\":7,\"min\":13.13,\"max\":27.5},"
-                + "{\"category\":\"Weapon\",\"stat\":\"AttackMod\",\"tier\":8,\"min\":15,\"max\":30},"
-                + "{\"category\":\"Jewelry\",\"stat\":\"GearDamage\",\"tier\":8,\"min\":3,\"max\":7}]}");
+            var ranges = Json.Read<RollRangesInfo>("{\"ranges\":[{\"category\":\"Weapon\",\"stat\":\"AttackMod\",\"tier\":6,\"min\":13.13,\"max\":27.5},"
+                + "{\"category\":\"Weapon\",\"stat\":\"AttackMod\",\"tier\":7,\"min\":15,\"max\":30},"
+                + "{\"category\":\"Jewelry\",\"stat\":\"GearDamage\",\"tier\":7,\"min\":3,\"max\":7}]}");
             MarketFilter Filter(string category, string param) => MarketSearch.Filters.Single(f => f.Category == category && f.Param == param);
 
             Assert.AreEqual("Loot rolls it in: T6 13.1-27.5%, T7 15-30%.", ranges.Describe(Filter("Weapon", "minAttackMod"), "", ""));
@@ -537,7 +537,7 @@ namespace DaraletPlayer.Tests {
             var json = "{\"guid\":2147500000,\"status\":\"ok\",\"name\":\"Corpse of Drudge\",\"items\":[{\"guid\":2147500001,\"name\":\"Fire Tachi\","
                 + "\"stackSize\":1,\"value\":5000,\"burden\":250,\"salvageable\":true,\"sellable\":false,\"material\":\"Steel\","
                 + "\"workmanship\":6.5,"
-                + "\"item\":{\"id\":0,\"itemName\":\"Fire Tachi\",\"itemCategory\":\"Weapon\",\"weaponClass\":\"Martial\",\"itemTier\":7,"
+                + "\"item\":{\"id\":0,\"itemName\":\"Fire Tachi\",\"itemCategory\":\"Weapon\",\"weaponClass\":\"Martial\",\"itemTier\":6,"
                 + "\"weaponOffense\":1.12,\"coverage\":[],\"spells\":[\"Minor Swift Hunter\"]}}]}";
 
             var corpse = Json.Read<CorpseInfo>(json);

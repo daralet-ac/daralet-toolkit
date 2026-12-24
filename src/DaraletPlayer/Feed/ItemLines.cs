@@ -116,10 +116,10 @@ namespace DaraletPlayer.Feed {
         }
 
         /// <summary>
-        /// A tier as the Search tab and loot rules show them: T0 to T7. Listings count from 1 (the Market API's tiers).
+        /// A tier as the Search tab and loot rules show them: T0 to T7, counted from 0 as the server and Market API do.
         /// </summary>
-        public static string Tier(int apiTier) {
-            return $"T{Math.Max(0, apiTier - 1)}";
+        public static string Tier(int tier) {
+            return $"T{tier}";
         }
 
         private static void Requirements(List<ItemLine> lines, MarketListing l) {

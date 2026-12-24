@@ -31,7 +31,7 @@ namespace DaraletPlayer.Tests {
 
             var query = MarketSearch.Query("ono", "Weapon", "5", "", values, "price", true, 2);
 
-            Assert.AreEqual("q=ono&minTier=6&itemCategory=Weapon&minPrice=1000&minAttackMod=1.1&sortBy=price&sortDir=desc&page=2&pageSize=20", query);
+            Assert.AreEqual("q=ono&minTier=5&itemCategory=Weapon&minPrice=1000&minAttackMod=1.1&sortBy=price&sortDir=desc&page=2&pageSize=20", query);
         }
 
         [TestMethod]

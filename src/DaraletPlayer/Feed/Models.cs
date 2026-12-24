@@ -216,14 +216,14 @@ namespace DaraletPlayer.Feed {
             }
 
             var stat = param.Substring(3);
-            var low = int.TryParse(minTier, out var min) ? min + 1 : 1;
-            var high = int.TryParse(maxTier, out var max) ? max + 1 : 8;
+            var low = int.TryParse(minTier, out var min) ? min : 0;
+            var high = int.TryParse(maxTier, out var max) ? max : 7;
             var unit = filter.Kind == FilterKind.Percent || filter.Kind == FilterKind.PercentOfOne ? "%" : "";
 
             var parts = Ranges
                 .Where(r => r.Category == filter.Category && r.Stat == stat && r.Tier >= low && r.Tier <= high)
                 .OrderBy(r => r.Tier)
-                .Select(r => $"T{r.Tier - 1} {Number(r.Min)}-{Number(r.Max)}{unit}")
+                .Select(r => $"T{r.Tier} {Number(r.Min)}-{Number(r.Max)}{unit}")
                 .ToList();
 
             return parts.Count == 0 ? null : "Loot rolls it in: " + string.Join(", ", parts) + ".";
@@ -239,7 +239,7 @@ namespace DaraletPlayer.Feed {
         [DataMember(Name = "category")] public string Category;
         /// <summary>The filter's Market API parameter without "min" or "max" (AttackMod).</summary>
         [DataMember(Name = "stat")] public string Stat;
-        /// <summary>1 to 8, as the market counts them: T0 on the Search tab is 1.</summary>
+        /// <summary>0 to 7, as the Search tab shows them.</summary>
         [DataMember(Name = "tier")] public int Tier;
         /// <summary>In the units the filter is typed in: +15% is 15.</summary>
         [DataMember(Name = "min")] public double Min;

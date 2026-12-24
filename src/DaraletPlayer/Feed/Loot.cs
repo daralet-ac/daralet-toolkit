@@ -331,7 +331,7 @@ namespace DaraletPlayer.Feed {
             return !modsFilled || modHeld;
         }
 
-        /// <summary>Tiers as the Search tab shows them (0-7); the description counts from 1, like the market's.</summary>
+        /// <summary>Tiers as the Search tab shows them (0-7), in the rule and the description alike.</summary>
         private static bool TierHolds(LootRule rule, int? tier) {
             var hasMin = int.TryParse(rule.MinTier, out var min);
             var hasMax = int.TryParse(rule.MaxTier, out var max);
@@ -344,7 +344,7 @@ namespace DaraletPlayer.Feed {
                 return false;
             }
 
-            return (!hasMin || tier.Value >= min + 1) && (!hasMax || tier.Value <= max + 1);
+            return (!hasMin || tier.Value >= min) && (!hasMax || tier.Value <= max);
         }
 
         /// <summary>

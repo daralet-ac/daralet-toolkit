@@ -15,7 +15,7 @@ namespace DaraletPlayer.Tests {
             var lines = ItemLines.Build(new CorpseItemInfo {
                 Name = "Fire Tachi", Value = 5000, Burden = 250, Salvageable = true, Material = "WhiteSapphire", Workmanship = 6.5,
                 Item = new MarketListing {
-                    ItemName = "Fire Tachi", ItemCategory = "Weapon", WeaponClass = "Martial", ItemTier = 7, LevelReq = 75,
+                    ItemName = "Fire Tachi", ItemCategory = "Weapon", WeaponClass = "Martial", ItemTier = 6, LevelReq = 75,
                     ReqAttribute = "Strength", ReqAttributeAmount = 230, OtherWieldRequirements = new List<string> { "150 Heavy Weapons" },
                     BaseDamage = 239, DamageVariance = 0.64, AvgDamage = 162.1, DamageType = "Slashing", Speed = 1.43, WeaponTime = 57, AttacksPerSecond = 0.83, Dps = 174.28, WeaponOffense = 1.12,
                     WeaponPhysicalDefense = 0.95, Spellcraft = 304, Mana = 231, Workmanship = 5, NumTimesTinkered = 2,
@@ -56,7 +56,7 @@ namespace DaraletPlayer.Tests {
         [TestMethod]
         public void ArmorShowsWardPerSlotProtectionsAndMods() {
             var texts = Texts(ItemLines.Build(new MarketListing {
-                ItemName = "Helm", ItemCategory = "Armor", ArmorWeightClass = "Heavy", ItemTier = 8, ArmorLevel = 600, WardLevel = 40,
+                ItemName = "Helm", ItemCategory = "Armor", ArmorWeightClass = "Heavy", ItemTier = 7, ArmorLevel = 600, WardLevel = 40,
                 ArmorSlots = 2, ArmorModVsSlash = 1.2, ArmorModVsFire = 0.8, ArmorAttackMod = 0.06, Coverage = new List<string> { "Head", "UpperArms" },
                 GearCritDamage = 3,
             }));
@@ -238,8 +238,8 @@ namespace DaraletPlayer.Tests {
 
         [TestMethod]
         public void TiersAndWords() {
-            Assert.AreEqual("T0", ItemLines.Tier(1));
-            Assert.AreEqual("T7", ItemLines.Tier(8));
+            Assert.AreEqual("T0", ItemLines.Tier(0));
+            Assert.AreEqual("T7", ItemLines.Tier(7));
             Assert.AreEqual("Sigil Trinket", ItemLines.Spaced("SigilTrinket"));
             Assert.AreEqual("War Magic", ItemLines.Spaced("WarMagic"));
             Assert.AreEqual("+5%", ItemLines.Pct(0.05, signed: true));

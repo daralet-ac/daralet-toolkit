@@ -16,7 +16,7 @@ namespace DaraletPlayer.Feed {
         [DataMember(Name = "id")] public int Id;
         [DataMember(Name = "itemName")] public string ItemName;
         [DataMember(Name = "listedPrice")] public long ListedPrice;
-        /// <summary>Counted from 1, like the API's tiers; the website shows it as is.</summary>
+        /// <summary>0 to 7, or null for an item without a tier.</summary>
         [DataMember(Name = "itemTier")] public int? ItemTier;
         /// <summary>ISO time, UTC: DataContractJsonSerializer can't read that as a DateTime, so it's kept as text.</summary>
         [DataMember(Name = "expiresAtUtc")] public string ExpiresAtUtc;

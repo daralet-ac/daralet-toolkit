@@ -1563,8 +1563,8 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
 
 - **Market tab** (`Ui/MarketTab.cs`, `Feed/MarketSearch.cs`, `Feed/MarketApi.cs`): My market, and Search over HTTP. The
   search filters are a table (`MarketSearch.Filters`) copied from the website's `market.js`: when the website gains a filter,
-  add a row. Percent filters send a fraction (15 → 0.15), "percent of one" ones a multiplier (15 → 1.15), tiers go up by one
-  (the API counts from 1), and Salvage has no tier. `ApiRequest<T>` runs a request off the game thread; the newest one wins.
+  add a row. Percent filters send a fraction (15 → 0.15), "percent of one" ones a multiplier (15 → 1.15), tiers go as
+  they are (0-7 everywhere, server and API included), and Salvage has no tier. `ApiRequest<T>` runs a request off the game thread; the newest one wins.
 - **The website's icons** are at `https://play.daralet.ac/images/<iconHex>.png` (13,000 of them, `daralet-website/images`),
   named by the portal.dat icon id, which is what the market listings' `iconHex` and Decal's `LongValueKey.Icon` give.
 

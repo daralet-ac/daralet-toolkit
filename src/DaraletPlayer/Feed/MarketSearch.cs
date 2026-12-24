@@ -16,7 +16,7 @@ namespace DaraletPlayer.Feed {
         };
 
         /// <summary>
-        /// Tiers as the website shows them, 0 to 7 with the level each needs. The API counts them from 1, so the query adds one.
+        /// Tiers as the website and the API have them, 0 to 7, with the level each needs.
         /// </summary>
         public static readonly (string Value, string Label)[] Tiers = {
             ("", "Any"), ("0", "T0 (no req)"), ("1", "T1 (10-19)"), ("2", "T2 (20-29)"), ("3", "T3 (30-39)"),
@@ -447,13 +447,13 @@ namespace DaraletPlayer.Feed {
 
             category = category ?? "";
 
-            // the API counts tiers from 1; salvage has none
+            // salvage has no tier
             if (category != "Salvage") {
                 if (int.TryParse(minTier, out var min)) {
-                    Add("minTier", (min + 1).ToString(CultureInfo.InvariantCulture));
+                    Add("minTier", min.ToString(CultureInfo.InvariantCulture));
                 }
                 if (int.TryParse(maxTier, out var max)) {
-                    Add("maxTier", (max + 1).ToString(CultureInfo.InvariantCulture));
+                    Add("maxTier", max.ToString(CultureInfo.InvariantCulture));
                 }
             }
 

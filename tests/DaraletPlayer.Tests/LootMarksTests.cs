@@ -23,7 +23,7 @@ namespace DaraletPlayer.Tests {
 
             return new CorpseItemInfo {
                 Guid = 1, Name = "Fire Tachi", Value = 5000,
-                Item = new MarketListing { ItemName = "Fire Tachi", ItemCategory = "Weapon", ItemTier = 7, WeaponOffense = 1.12, WeaponPhysicalDefense = 1.05 },
+                Item = new MarketListing { ItemName = "Fire Tachi", ItemCategory = "Weapon", ItemTier = 6, WeaponOffense = 1.12, WeaponPhysicalDefense = 1.05 },
                 RollQuality = rolls,
             };
         }
