@@ -35,6 +35,13 @@ namespace DaraletPlayer.Feed {
             });
         }
 
+        /// <summary>Whether a message is a whole book, readable or not.</summary>
+        public static bool IsBook(byte[] message) {
+            return message != null && message.Length >= 16
+                && System.BitConverter.ToUInt32(message, 0) == CooldownMessages.GameEvent
+                && System.BitConverter.ToUInt32(message, 12) == BookDataResponse;
+        }
+
         /// <summary>One page sent on its own, or null for any other message.</summary>
         public static BookPageUpdate ReadPage(byte[] message) {
             return Read(message, BookPageDataResponse, reader => new BookPageUpdate {

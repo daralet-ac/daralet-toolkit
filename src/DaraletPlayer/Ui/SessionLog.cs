@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using DaraletPlayer.Feed;
 using Decal.Adapter;
@@ -28,6 +29,20 @@ namespace DaraletPlayer.Ui {
         private static bool headerWritten;
 
         private static string MarkerPath => DataFolder.For("session.txt");
+
+        /// <summary>
+        /// The git commit this build was made from, its first letters (the SDK writes it in the version), or null: builds
+        /// between releases all have the last release's number.
+        /// </summary>
+        public static string Commit { get; } = ReadCommit();
+
+        private static string ReadCommit() {
+            var attribute = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+                typeof(SessionLog).Assembly, typeof(AssemblyInformationalVersionAttribute));
+            var version = attribute?.InformationalVersion ?? "";
+            var plus = version.IndexOf('+');
+            return plus < 0 || version.Length < plus + 8 ? null : version.Substring(plus + 1, 7);
+        }
 
         /// <summary>From the plugin's start: the log trimmed, the last session's end judged, this one's marker written.</summary>
         public static void Start() {
@@ -86,7 +101,8 @@ namespace DaraletPlayer.Ui {
                     }
                 }
 
-                PluginCore.LogFile($"[session] Daralet Toolkit {typeof(SessionLog).Assembly.GetName().Version}, screen "
+                PluginCore.LogFile($"[session] Daralet Toolkit {typeof(SessionLog).Assembly.GetName().Version} "
+                    + $"(build {Commit ?? "unknown"}), screen "
                     + $"{screen}");
             }
             catch (Exception ex) {

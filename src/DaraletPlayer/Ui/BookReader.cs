@@ -57,6 +57,13 @@ namespace DaraletPlayer.Ui {
                     return;
                 }
 
+                if (BookMessages.IsBook(data)) {
+                    // not the last one still open: this one's in the game's window
+                    Close();
+                    PluginCore.LogFile($"[book] a book of {data.Length} bytes couldn't be read, so it's left to the game");
+                    return;
+                }
+
                 var page = BookMessages.ReadPage(data);
 
                 if (page != null && Open != null && !Open.Apply(page)) {

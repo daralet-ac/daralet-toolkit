@@ -728,7 +728,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   the pages come, the book's told from others by its first page, "Weaving Recipes" with no author (`RecipeBooks.SkillOf`;
   the Spellcrafter's Tome, with pages of its own, isn't one), the `BookReader` marks it `Taken`, which the Book window
   leaves alone, and a second `GamePanelInterceptor` on the book panel closes the game's. The Book window's own only closes
-  the game's with a book to show (`BookPanel.WantsGamePanel`). Read as a book uses the book again and lets it through. It
+  the game's with a book to show (`BookPanel.WantsGamePanel`), and both only once their own window is on screen
+  (`GamePanelInterceptor`'s `onceDrawn`, `FloatingWindow.DrawnBox`), or a book that couldn't be drawn opened nothing;
+  `[game-panels]` says so in log.txt after a second, and `[book]` what was known each time the game's window opens. Read as a book uses the book again and lets it through. It
   can share the shared window (`recipes`: its settings' Place, or its right-click menu), but starts in a window of its own,
   to keep beside your packs (`SharedWindow.SeparateOnce`, as the Book window). Untested in the game when written.
 - **Window overrides** (`Ui/WindowOverrides.cs`, `Ui/ClientElements.cs`): whether the plugin's Inventory, Quests,
@@ -2089,7 +2091,8 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   November 2026: a player's log.txt alone should be enough to look into a crash). Trimmed past 4 MB into log.old.txt at
   start. `session.txt` holds the game's process id and the session's start, and a clean shutdown deletes it: one left by
   another process means the last session didn't end cleanly (a hot reload is the same process). A `[session]` header
-  at login: version and screen (Horizon logs its own graphics settings). The crash itself kills the process where no .NET code
+  at login: version, build (the git commit, `SessionLog.Commit`, also in the version's tooltip on the window's top line:
+  builds between releases all have the last release's number) and screen (Horizon logs its own graphics settings). The crash itself kills the process where no .NET code
   can catch it, so its address is only in Windows' Application event log: **opt in** (Config, Troubleshooting, "Read the
   game's crash records", `SettingsData.ReadCrashRecords`, `readCrashRecords`, off to start; the user's call: reading
   the event log is normal and read-only, but players may wonder), and after an unclean session the plugin asks it, off

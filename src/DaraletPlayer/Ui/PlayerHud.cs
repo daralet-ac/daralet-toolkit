@@ -343,7 +343,8 @@ namespace DaraletPlayer.Ui {
 
             ImGui.SameLine();
             Widgets.TextDisabled($"v{updates.Current.ToString(3)}");
-            Widgets.Tip($"The version of Daralet Toolkit you have. {updates.Status}");
+            Widgets.Tip($"The version of Daralet Toolkit you have, build {SessionLog.Commit ?? "unknown"}. "
+                + updates.Status);
         }
 
         /// <summary>An Update button after the character's name and version, while a newer release is out.</summary>

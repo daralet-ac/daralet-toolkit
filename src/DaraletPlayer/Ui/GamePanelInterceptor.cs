@@ -17,6 +17,14 @@ namespace DaraletPlayer.Ui {
         private readonly uint panel;
         private readonly Func<bool> wanted;
         private readonly FloatingWindow window;
+        private readonly bool onceDrawn;
+
+        /// <summary>How long the plugin's window has to be drawn before log.txt says it wasn't (onceDrawn).</summary>
+        private const int DrawWaitMs = 1000;
+
+        /// <summary>When the game's panel was first left open for the plugin's window to be drawn; null for not.</summary>
+        private int? waitingSince;
+        private bool waitLogged;
 
         private bool letOpen;
         private int seenOpenAt;
@@ -24,7 +32,13 @@ namespace DaraletPlayer.Ui {
         /// <param name="name">What it is, for log.txt.</param>
         /// <param name="panel">The game's panel id (ClientElements.OpenGamePanel's).</param>
         /// <param name="wanted">Whether to take the panel's place now (its Replace).</param>
-        public GamePanelInterceptor(string name, uint panel, Func<bool> wanted, FloatingWindow window) {
+        /// <param name="onceDrawn">
+        /// The game's panel is only closed once the plugin's window is on screen, so if that can't be drawn there's still
+        /// the game's to read (the book panel).
+        /// </param>
+        public GamePanelInterceptor(string name, uint panel, Func<bool> wanted, FloatingWindow window,
+            bool onceDrawn = false) {
+            this.onceDrawn = onceDrawn;
             this.name = name;
             this.panel = panel;
             this.wanted = wanted;
@@ -73,9 +87,17 @@ namespace DaraletPlayer.Ui {
                 }
 
                 if (!open) {
+                    waitingSince = null;
+                    waitLogged = false;
                     return;
                 }
 
+                if (onceDrawn && window.DrawnBox == null) {
+                    WaitForWindow();
+                    return;
+                }
+
+                waitingSince = null;
                 ClientElements.SetGamePanel(panel, false);
                 window.Visible = true;
                 window.BringToFront();
@@ -83,6 +105,22 @@ namespace DaraletPlayer.Ui {
             }
             catch (Exception ex) {
                 PluginCore.Log(ex);
+            }
+        }
+
+        /// <summary>Shows the plugin's window, the game's panel left open till it's drawn; says in log.txt if it never is.</summary>
+        private void WaitForWindow() {
+            if (waitingSince == null) {
+                waitingSince = Environment.TickCount;
+                window.Visible = true;
+                window.BringToFront();
+            }
+
+            if (!waitLogged && Environment.TickCount - waitingSince.Value > DrawWaitMs) {
+                waitLogged = true;
+                PluginCore.LogFile($"[game-panels] {name}: the plugin's window hasn't been drawn, so the game's stays open "
+                    + $"(on {window.Visible}, shown {window.Shown}, nothing to show {window.NothingToShow}, "
+                    + $"shares {window.SharesNow?.Invoke()}, at {window.OwnPlacement.X}, {window.OwnPlacement.Y})");
             }
         }
 

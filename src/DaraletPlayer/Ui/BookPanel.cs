@@ -29,6 +29,9 @@ namespace DaraletPlayer.Ui {
         private BookData shown;
         private bool scrollToTop;
 
+        /// <summary>Whether the game's book window was open last frame, for LogGamePanel.</summary>
+        private bool gamePanelWasOpen;
+
         /// <summary>The Text size slider's value while it's held, applied once let go.</summary>
         private int? draggingSize;
 
@@ -41,7 +44,7 @@ namespace DaraletPlayer.Ui {
                 minSize: new Vector2(200, 180), padding: Vector2.Zero) {
             this.reader = reader;
             reader.Wanted = () => Options.Replace;
-            interceptor = new GamePanelInterceptor("Book", GamePanelId, WantsGamePanel, Window);
+            interceptor = new GamePanelInterceptor("Book", GamePanelId, WantsGamePanel, Window, onceDrawn: true);
             CoreManager.Current.RenderFrame += Core_RenderFrame;
         }
 
@@ -65,6 +68,7 @@ namespace DaraletPlayer.Ui {
             try {
                 // outside ImGui's frame, where the page's font can be made (the chat windows do it too, when they're on)
                 ChatFonts.MakeWanted();
+                LogGamePanel();
 
                 // the game's window had the book (Write) and has closed: it's done with, not the plugin's again
                 if (reader.HandedToGame && !interceptor.LettingOpen) {
@@ -75,6 +79,19 @@ namespace DaraletPlayer.Ui {
             catch (Exception ex) {
                 PluginCore.Log(ex);
             }
+        }
+
+        /// <summary>Each time the game's book window opens, what the plugin knows of the book, in log.txt.</summary>
+        private void LogGamePanel() {
+            var open = CoreManager.Current.CharacterFilter.LoginStatus == 3 && ClientElements.OpenGamePanel() == GamePanelId;
+
+            if (open && !gamePanelWasOpen) {
+                PluginCore.LogFile("[book] the game's window opened: "
+                    + (reader.Open == null ? "no book read" : $"0x{reader.Open.BookId:X8} read")
+                    + $", replace {Options.Replace}, for the Recipes window {reader.Taken}, to write in {reader.HandedToGame}");
+            }
+
+            gamePanelWasOpen = open;
         }
 
         /// <summary>What it's called: the item's own name, as the game titles its window.</summary>

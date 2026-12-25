@@ -42,7 +42,8 @@ namespace DaraletPlayer.Ui {
             this.feed = feed;
             this.reader = reader;
             reader.TakenBy = Takes;
-            interceptor = new GamePanelInterceptor("Recipes", BookPanel.GamePanelId, () => reader.Taken, Window);
+            interceptor = new GamePanelInterceptor("Recipes", BookPanel.GamePanelId, () => reader.Taken, Window,
+                onceDrawn: true);
             StartReplace();
             settings.Swapped += StartReplace;
             CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
