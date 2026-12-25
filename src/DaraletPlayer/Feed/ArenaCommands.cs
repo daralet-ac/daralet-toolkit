@@ -9,15 +9,15 @@ namespace DaraletPlayer.Feed {
         /// <summary>
         /// /arena queue, optionally only against someone within that many levels, with the duel options.
         /// </summary>
-        public static string Queue(int levels, bool scaled, bool unrated, bool fellowship) {
-            return "/arena queue" + (levels > 0 ? " " + levels : "") + Options(scaled, unrated, fellowship);
+        public static string Queue(int levels, bool unrated, bool fellowship) {
+            return "/arena queue" + (levels > 0 ? " " + levels : "") + Options(unrated, fellowship);
         }
 
         /// <summary>
         /// /arena challenge &lt;name&gt;. The options go after the name, where the server looks for them.
         /// </summary>
-        public static string Challenge(string name, bool scaled, bool unrated, bool fellowship) {
-            return "/arena challenge " + BankCommands.Clean(name) + Options(scaled, unrated, fellowship);
+        public static string Challenge(string name, bool unrated, bool fellowship) {
+            return "/arena challenge " + BankCommands.Clean(name) + Options(unrated, fellowship);
         }
 
         public const string Leave = "/arena leave";
@@ -33,8 +33,8 @@ namespace DaraletPlayer.Feed {
             return cleaned.Length == 0 ? "/arena stats" : "/arena stats " + cleaned;
         }
 
-        private static string Options(bool scaled, bool unrated, bool fellowship) {
-            return (scaled ? " scaled" : "") + (unrated ? " unrated" : "") + (fellowship ? " fellowship" : "");
+        private static string Options(bool unrated, bool fellowship) {
+            return (unrated ? " unrated" : "") + (fellowship ? " fellowship" : "");
         }
     }
 
@@ -64,7 +64,6 @@ namespace DaraletPlayer.Feed {
     public class ArenaBoardInfo {
         [DataMember(Name = "name")] public string Name;
         [DataMember(Name = "size")] public int Size;
-        [DataMember(Name = "scaled")] public bool Scaled;
         [DataMember(Name = "rating")] public int Rating;
         [DataMember(Name = "wins")] public int Wins;
         [DataMember(Name = "losses")] public int Losses;
@@ -76,7 +75,6 @@ namespace DaraletPlayer.Feed {
         [DataMember(Name = "id")] public int Id;
         [DataMember(Name = "sides")] public string Sides;
         [DataMember(Name = "size")] public int Size;
-        [DataMember(Name = "scaled")] public bool Scaled;
         [DataMember(Name = "rated")] public bool Rated;
         [DataMember(Name = "map")] public string Map;
         [DataMember(Name = "state")] public string State;
@@ -87,7 +85,6 @@ namespace DaraletPlayer.Feed {
         [DataMember(Name = "id")] public int Id;
         [DataMember(Name = "sides")] public string Sides;
         [DataMember(Name = "size")] public int Size;
-        [DataMember(Name = "scaled")] public bool Scaled;
         [DataMember(Name = "rated")] public bool Rated;
         [DataMember(Name = "map")] public string Map;
         /// <summary>Null for a draw, or a duel called off.</summary>

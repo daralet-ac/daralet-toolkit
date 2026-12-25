@@ -45,6 +45,8 @@ namespace DaraletPlayer.Feed {
         public const string KindCharacter = "character";
         public const string KindQuests = "quests";
         public const string KindAbandon = "abandon";
+        public const string KindRecipes = "recipes";
+        public const string KindRecipeBook = "recipebook";
         public const string KindRollRanges = "rollranges";
         public const string KindLfg = "lfg";
         public const string KindSocial = "social";
@@ -80,6 +82,9 @@ namespace DaraletPlayer.Feed {
 
         /// <summary>The server ignores a request sooner than 400ms after the last of its kind, so never closer than this.</summary>
         private static readonly TimeSpan MinInterval = TimeSpan.FromMilliseconds(500);
+
+        /// <summary>How long after asking for a Recipe Book it's asked for again, while it hasn't come.</summary>
+        private static readonly TimeSpan RecipeBookRetry = TimeSpan.FromSeconds(10);
 
         /// <summary>Chat this soon after a command the plugin sent is kept as that command's reply.</summary>
         private static readonly TimeSpan CommandReplyWindow = TimeSpan.FromSeconds(3);
@@ -169,6 +174,12 @@ namespace DaraletPlayer.Feed {
         /// <summary>Your contracts, as the Quests tab shows them, or null before the first reply.</summary>
         public QuestsInfo Quests { get; private set; }
         public DateTime QuestsUpdatedAt { get; private set; } = DateTime.MinValue;
+
+        /// <summary>Your trade skills and the found recipes you know, or null before the first reply.</summary>
+        public RecipesInfo Recipes { get; private set; }
+
+        /// <summary>The Recipe Books the server has sent, by trade skill.</summary>
+        private readonly Dictionary<int, RecipeBookInfo> recipeBooks = new Dictionary<int, RecipeBookInfo>();
 
         /// <summary>Looking for group, as the Find a group tab shows it, or null before the first reply.</summary>
         public LfgInfo Lfg { get; private set; }
@@ -438,6 +449,25 @@ namespace DaraletPlayer.Feed {
             if (Supports(KindShared)) {
                 shared.Ask(key, DateTime.UtcNow);
             }
+        }
+
+        /// <summary>
+        /// A trade skill's Recipe Book, or null until it comes. Asked for once, and again when the server's recipes have
+        /// changed (RecipesInfo.Version), the old one showing meanwhile. Safe to call every frame.
+        /// </summary>
+        public RecipeBookInfo RecipeBook(int skill) {
+            recipeBooks.TryGetValue(skill, out var book);
+
+            if (skill != 0 && (book == null || Recipes != null && book.Version != Recipes.Version)) {
+                Refresh(KindRecipeBook, RecipeBookRetry, skill.ToString());
+            }
+
+            return book;
+        }
+
+        /// <summary>Asks for your skills and learned recipes at once: a found recipe has just been used.</summary>
+        public void RefreshRecipesSoon() {
+            soon.Add(KindRecipes);
         }
 
         /// <summary>Where the description of an item not yet described stands.</summary>
@@ -725,6 +755,14 @@ namespace DaraletPlayer.Feed {
                     Quests = Json.Read<QuestsInfo>(json);
                     QuestsUpdatedAt = DateTime.UtcNow;
                     break;
+                case KindRecipes:
+                    Recipes = Json.Read<RecipesInfo>(json);
+                    break;
+                case KindRecipeBook: {
+                    var book = PackedReplyInfo.Read<RecipeBookInfo>(json);
+                    recipeBooks[book.Skill] = book;
+                    break;
+                }
                 case KindLfg:
                     Lfg = Json.Read<LfgInfo>(json);
                     LfgUpdatedAt = DateTime.UtcNow;

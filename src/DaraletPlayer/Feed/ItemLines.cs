@@ -28,6 +28,13 @@ namespace DaraletPlayer.Feed {
                 lines.Add(new ItemLine(basics, ItemLineStyle.Detail));
             }
 
+            if (item.FoundRecipe != null) {
+                lines.AddRange(FoundRecipes.Lines(item.FoundRecipe));
+            }
+
+            Section(lines, "Crafted", (item.Crafted ?? new List<string>())
+                .Select(c => new ItemLine(c, ItemLineStyle.Text)).ToList());
+
             AddRollQuality(lines, item.RollQuality, item.Item?.NumTimesTinkered > 0);
             return lines;
         }
@@ -175,7 +182,6 @@ namespace DaraletPlayer.Feed {
             BonusFraction(section, "Attack", l.ArmorAttackMod, "Bonus to Attack Skill");
             BonusFraction(section, "Shield", l.ArmorShieldMod, "Bonus to Shield Skill");
             BonusFraction(section, "Dual wield", l.ArmorDualWieldMod, "Bonus to Dual Wield Skill");
-            BonusFraction(section, "Thievery", l.ArmorThieveryMod, "Bonus to Thievery Skill");
             BonusFraction(section, "Run", l.ArmorRunMod, "Bonus to Run Skill");
             BonusFraction(section, "Stamina regen", l.ArmorStaminaRegenMod, "Bonus to Stamina Regen");
             BonusFraction(section, "Melee defense", l.ArmorPhysicalDefMod, "Bonus to Physical Defense");

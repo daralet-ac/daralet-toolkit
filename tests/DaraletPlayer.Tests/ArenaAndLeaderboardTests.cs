@@ -8,11 +8,11 @@ namespace DaraletPlayer.Tests {
     public class ArenaAndLeaderboardTests {
         [TestMethod]
         public void ArenaCommandsAreTheOnesArenaCommandReads() {
-            Assert.AreEqual("/arena queue", ArenaCommands.Queue(0, false, false, false));
-            Assert.AreEqual("/arena queue 10 scaled unrated", ArenaCommands.Queue(10, true, true, false));
-            Assert.AreEqual("/arena queue fellowship", ArenaCommands.Queue(0, false, false, true));
+            Assert.AreEqual("/arena queue", ArenaCommands.Queue(0, false, false));
+            Assert.AreEqual("/arena queue 10 unrated", ArenaCommands.Queue(10, true, false));
+            Assert.AreEqual("/arena queue fellowship", ArenaCommands.Queue(0, false, true));
             // the options go after the name, where the server looks for them
-            Assert.AreEqual("/arena challenge Bob Smith scaled", ArenaCommands.Challenge(" Bob  Smith ", true, false, false));
+            Assert.AreEqual("/arena challenge Bob Smith unrated", ArenaCommands.Challenge(" Bob  Smith ", true, false));
             Assert.AreEqual("/arena watch 7", ArenaCommands.Watch(7));
             Assert.AreEqual("/arena stats", ArenaCommands.Stats(""));
             Assert.AreEqual("/arena stats Alice", ArenaCommands.Stats("Alice"));
@@ -45,7 +45,7 @@ namespace DaraletPlayer.Tests {
 
         [TestMethod]
         public void BoardsAskForWhatTheWebsiteAsksFor() {
-            var options = new LeaderboardOptions { ArenaSize = 2, ArenaScaled = true, CapstoneDungeon = "MageAcademy", CapstoneSize = 3, CapstoneDifficulty = 5 };
+            var options = new LeaderboardOptions { ArenaSize = 2, CapstoneDungeon = "MageAcademy", CapstoneSize = 3, CapstoneDifficulty = 5 };
             var paths = Leaderboards.All.ToDictionary(b => b.Id, b => b.Path(options));
 
             Assert.AreEqual("api/leaderboards/level?limit=50", paths["level"]);

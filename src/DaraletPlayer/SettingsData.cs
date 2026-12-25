@@ -412,6 +412,9 @@ namespace DaraletPlayer {
         /// <summary>The Book window (BookPanel).</summary>
         [DataMember(Name = "book")] public BookOptions Book;
 
+        /// <summary>The Recipes tab and window (RecipesPanel).</summary>
+        [DataMember(Name = "recipes")] public RecipesOptions Recipes;
+
         /// <summary>The Radar window (RadarPanel).</summary>
         [DataMember(Name = "radar")] public RadarOptions Radar;
 
@@ -583,6 +586,7 @@ namespace DaraletPlayer {
             Indicators = new IndicatorOptions();
             Link = new LinkOptions();
             Book = new BookOptions();
+            Recipes = new RecipesOptions();
             Radar = new RadarOptions();
             Attributes = new AttributesOptions();
             Spellbook = new SpellbookOptions();

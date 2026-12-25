@@ -106,15 +106,8 @@ namespace DaraletPlayer.Ui {
             };
 
             foreach (var type in SkillTypes()) {
-                SkillInfoWrapper info;
-
-                try {
-                    info = character.Skills[type];
-                }
-                catch {
-                    // a skill the character's description didn't have
-                    continue;
-                }
+                // null for a skill the character's description didn't have
+                var info = ClientSkills.Get(character, (int)type);
 
                 if (info == null || !groups.TryGetValue(info.Training, out var group)) {
                     continue;
@@ -127,7 +120,7 @@ namespace DaraletPlayer.Ui {
                     Key = $"s{(int)type}",
                     Name = SkillName(type, info),
                     Icon = icon == 0 ? null : new IconLayers(0, icon < 0x01000000 ? icon | 0x06000000 : icon, 0),
-                    Value = character.EffectiveSkill[type],
+                    Value = ClientSkills.Effective(character, (int)type, info),
                     Base = info.Base,
                     ValueText = info.Training == TrainingType.Unusable ? "-" : null,
                     Spent = (long)(uint)info.XP,
@@ -268,9 +261,8 @@ namespace DaraletPlayer.Ui {
             }
 
             foreach (var id in table.Keys) {
-                if (Enum.IsDefined(typeof(CharFilterSkillType), (int)id)) {
-                    yield return (CharFilterSkillType)(int)id;
-                }
+                // Daralet's own (Armorsmithing, Weaving) have no name in Decal's list: only the number's used
+                yield return (CharFilterSkillType)(int)id;
             }
         }
 

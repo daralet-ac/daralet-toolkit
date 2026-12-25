@@ -122,6 +122,7 @@ namespace DaraletPlayer {
             data.DungeonVisits = data.DungeonVisits ?? new DungeonVisits();
             data.DungeonMarkers = data.DungeonMarkers ?? new Dictionary<string, bool>();
             data.Loot = data.Loot ?? new LootData();
+            data.Loot.Lists?.ForEach(LootUpgrade.Apply);
             data.Hotbars = data.Hotbars ?? new HotbarData();
             data.Hotbars.Clamp();
             return data;

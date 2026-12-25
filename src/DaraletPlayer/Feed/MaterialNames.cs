@@ -14,7 +14,8 @@ namespace DaraletPlayer.Feed {
             "White Jade", "White Quartz", "White Sapphire", "Yellow Garnet", "Yellow Topaz", "Zircon", "Ivory", "Leather",
             "Armoredillo Hide", "Gromnie Hide", "Reed Shark Hide", "Metal", "Brass", "Bronze", "Copper", "Gold", "Iron",
             "Pyreal", "Silver", "Steel", "Stone", "Alabaster", "Granite", "Marble", "Obsidian", "Sandstone", "Serpentine",
-            "Wood", "Ebony", "Mahogany", "Oak", "Pine", "Teak",
+            // Daralet's Mattekar Hide is retail's generic Wood
+            "Mattekar Hide", "Ebony", "Mahogany", "Oak", "Pine", "Teak",
         };
 
         /// <summary>The material's name, or null for none (0) or one this table doesn't know.</summary>

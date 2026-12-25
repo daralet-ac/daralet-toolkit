@@ -41,6 +41,9 @@ namespace DaraletPlayer.Ui {
             };
         }
 
+        /// <summary>A Gemcutter's Loupe carried, which gets more salvage out of gems.</summary>
+        private static bool HasLoupe => HotbarItems.CountOf(SalvageMath.LoupeWcid) > 0;
+
         /// <summary>The units and stacks you carry of a salvage stack's weenie.</summary>
         private static Func<int, (int Units, int Stacks)> CarriedStacks() {
             var byWcid = Carried.Items()
@@ -76,7 +79,7 @@ namespace DaraletPlayer.Ui {
             }
 
             var entries = queued.Select(EntryOf).Where(e => e != null).ToList();
-            var groups = SalvageMath.Groups(entries, CarriedStacks());
+            var groups = SalvageMath.Groups(entries, CarriedStacks(), HasLoupe);
             RenderGroups(groups);
 
             var minUnits = groups.Sum(g => g.MinUnits);

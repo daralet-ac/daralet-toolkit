@@ -9,7 +9,7 @@ namespace DaraletPlayer.Feed {
     public static class BankCommands {
         /// <summary>The categories /bank deposit, withdraw, sort and search take (BankCommand.CategoryList).</summary>
         public static readonly string[] Categories = {
-            "all", "gear", "weapons", "armor", "jewelry", "trinkets", "salvage", "ammo", "animal", "components",
+            "all", "gear", "weapons", "armor", "jewelry", "trinkets", "salvage", "ammo", "materials", "components",
             "consumables", "gems", "keys", "manastones", "trophies", "currency", "misc",
         };
 
@@ -21,7 +21,7 @@ namespace DaraletPlayer.Feed {
             }),
             ("Armor", new[] { "heavy", "light", "cloth", "clothing" }),
             ("Jewelry", new[] { "necklaces", "rings", "bracelets" }),
-            ("Salvage", new[] { "blacksmithing", "tailoring", "spellcrafting", "woodworking", "jewelcrafting", "imbue" }),
+            ("Salvage", new[] { "blacksmithing", "tailoring", "spellcrafting", "woodworking", "jewelcrafting", "gearcrafting", "imbue" }),
         };
 
         /// <summary>Loot tiers, which can go with a category or type ("swords t6") or alone ("t6": any gear of that tier).</summary>
@@ -132,10 +132,25 @@ namespace DaraletPlayer.Feed {
         }
 
         /// <summary>
+        /// Other words /bank reads as ones the lists have (BankCategories in daralet-ACE), so a pack tagged with one shows
+        /// ticked: the skills blacksmithing and tailoring became, and what materials was called.
+        /// </summary>
+        private static readonly Dictionary<string, string> SameAs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+            ["animal"] = "materials", ["animals"] = "materials", ["material"] = "materials", ["crafting"] = "materials",
+            ["weaponsmithing"] = "blacksmithing", ["armorsmithing"] = "blacksmithing", ["smithing"] = "blacksmithing",
+            ["leatherworking"] = "tailoring", ["weaving"] = "tailoring",
+        };
+
+        private static bool IsSame(string word, string tag) {
+            string Canonical(string w) => SameAs.TryGetValue(w, out var same) ? same : w;
+            return string.Equals(Canonical(word), Canonical(tag), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
         /// Whether an inscription has this tag word, alone or in a group ("swords t6" has both "swords" and "t6").
         /// </summary>
         public static bool HasTag(string inscription, string tag) {
-            return TagGroups(inscription).Any(g => g.Contains(tag, StringComparer.OrdinalIgnoreCase));
+            return TagGroups(inscription).Any(g => g.Any(w => IsSame(w, tag)));
         }
 
         /// <summary>
@@ -147,7 +162,7 @@ namespace DaraletPlayer.Feed {
 
             if (HasTag(inscription, tag)) {
                 groups = groups
-                    .Select(g => g.Where(w => !string.Equals(w, tag, StringComparison.OrdinalIgnoreCase)).ToList())
+                    .Select(g => g.Where(w => !IsSame(w, tag)).ToList())
                     .Where(g => g.Count > 0)
                     .ToList();
             }
@@ -169,7 +184,7 @@ namespace DaraletPlayer.Feed {
         /// <summary>Whether a group (by its place in Groups) has the word.</summary>
         public static bool GroupHasTag(string inscription, int group, string tag) {
             var groups = TagGroups(inscription);
-            return group >= 0 && group < groups.Count && groups[group].Contains(tag, StringComparer.OrdinalIgnoreCase);
+            return group >= 0 && group < groups.Count && groups[group].Any(w => IsSame(w, tag));
         }
 
         /// <summary>
@@ -182,8 +197,8 @@ namespace DaraletPlayer.Feed {
             if (group < 0 || group >= groups.Count) {
                 groups.Add(new List<string> { tag });
             }
-            else if (groups[group].Contains(tag, StringComparer.OrdinalIgnoreCase)) {
-                groups[group].RemoveAll(w => string.Equals(w, tag, StringComparison.OrdinalIgnoreCase));
+            else if (groups[group].Any(w => IsSame(w, tag))) {
+                groups[group].RemoveAll(w => IsSame(w, tag));
                 groups = groups.Where(g => g.Count > 0).ToList();
             }
             else {

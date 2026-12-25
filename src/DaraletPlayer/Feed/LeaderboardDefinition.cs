@@ -9,7 +9,7 @@ namespace DaraletPlayer.Feed {
         public string Id;
         public string Label;
         public string Tip;
-        /// <summary>Makes the API path from the chosen options (Arena: size, scaled; Capstone: dungeon, size, difficulty).</summary>
+        /// <summary>Makes the API path from the chosen options (Arena: size; Capstone: dungeon, size, difficulty).</summary>
         public Func<LeaderboardOptions, string> Path;
         public (string Header, Func<LeaderboardRow, string> Cell)[] Columns;
     }

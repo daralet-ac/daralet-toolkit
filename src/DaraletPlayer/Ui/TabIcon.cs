@@ -7,6 +7,7 @@ namespace DaraletPlayer.Ui {
         Axe,
         Person,
         Quill,
+        Scroll,
         Backpack,
         CoinPurse,
         CrossedSwords,

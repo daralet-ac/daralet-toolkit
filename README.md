@@ -139,6 +139,9 @@ on the other end.
   game toolbar's backpack, Contracts (quill) or Map (compass) button, or the Character Information pack beside it (yellow
   or red when you're overburdened), opens the plugin's window instead of the game's panel. The plugin draws its own copy of the button over the game's, lit while its window is open. The
   game's own keys for those panels still open the game's.
+- **Recipes:** the Recipes tab has every trade skill's Recipe Book: what you can make, your chance, what you carry for it,
+  and the found recipes you've learned. To have a Recipe Book open it in a window, tick **Recipes** under **Client UI
+  Override** on the Config tab.
 - **Map:** the map and its places update themselves: each time the plugin starts it checks GitHub for a newer map
   image and `locations.xml`, and downloads them if they've changed (into `Documents\Decal Plugins\Daralet Toolkit\world-data`).
   **Show...** on the World tab says what it found and has a **Check for map updates** button. Without an internet

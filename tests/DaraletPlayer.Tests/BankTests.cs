@@ -37,6 +37,13 @@ namespace DaraletPlayer.Tests {
         }
 
         [TestMethod]
+        public void ATagUnderItsOldNameIsStillTicked() {
+            Assert.IsTrue(BankCommands.HasTag("animal, weapons", "materials"));
+            Assert.AreEqual("weapons", BankCommands.ToggleTag("animal, weapons", "materials"));
+            Assert.IsFalse(BankCommands.HasTag("weapons", "materials"));
+        }
+
+        [TestMethod]
         public void AndPutsAWordInAGroupOrTakesItOut() {
             Assert.AreEqual("swords t6", BankCommands.ToggleInGroup("swords", 0, "t6"));
             Assert.AreEqual("swords t6, gems t5", BankCommands.ToggleInGroup("swords t6, gems", 1, "t5"));

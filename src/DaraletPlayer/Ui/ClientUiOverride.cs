@@ -15,7 +15,7 @@ namespace DaraletPlayer.Ui {
 
         // every game panel a row names, by key (GamePanel.Key): Floating ends with the rest
         private static readonly HashSet<string> Grouped = new HashSet<string> {
-            "toolbar", "spellbook", "attributes", "options", "book", "indicators", "link", "buffs", "debuffs", "vitae",
+            "toolbar", "spellbook", "attributes", "options", "book", "recipes", "indicators", "link", "buffs", "debuffs", "vitae",
             "radar", "power-bar", "spell-bar", "vitals", "vendor", "creature-appraisal",
         };
 
@@ -100,7 +100,7 @@ namespace DaraletPlayer.Ui {
             gamePanels.RenderToggles(ref first, new[] { "buffs", "debuffs", "vitae" });
 
             Form.Label("Floating", "Windows that come up by themselves: the radar, combat bars and vitals, banks, vendors "
-                + "and corpses, the salvage panel, appraisals, chat and books. Bank window and Loot window have the server "
+                + "and corpses, the salvage panel, appraisals, chat, books and recipe books. Bank window and Loot window have the server "
                 + "leave out the game's bank and corpse windows, so the plugin's open instead. Chat hides the game's chat "
                 + "windows for the plugin's (their settings: Chat, beside this).");
             first = true;
@@ -114,7 +114,7 @@ namespace DaraletPlayer.Ui {
             gamePanels.RenderToggles(ref first, new[] { "creature-appraisal" });
             RenderItemAppraisal(ref first);
             ChatTab.RenderHideGameChat(ref first, settings);
-            gamePanels.RenderToggles(ref first, new[] { "book" });
+            gamePanels.RenderToggles(ref first, new[] { "book", "recipes" });
             gamePanels.RenderTogglesExcept(ref first, Grouped);
 
             ImGui.EndTable();

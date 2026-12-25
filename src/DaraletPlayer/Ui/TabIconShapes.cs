@@ -29,6 +29,9 @@ namespace DaraletPlayer.Ui {
                 case TabIcon.Quill:
                     Quill(pen);
                     break;
+                case TabIcon.Scroll:
+                    Scroll(pen);
+                    break;
                 case TabIcon.Backpack:
                     Backpack(pen);
                     break;
@@ -110,6 +113,17 @@ namespace DaraletPlayer.Ui {
             pen.Fill(new Vector2(4.8f, 11.2f), new Vector2(5, 8), new Vector2(7, 5), new Vector2(10.5f, 2.4f),
                 new Vector2(15, 1), new Vector2(13.2f, 5), new Vector2(10.6f, 8.5f), new Vector2(7.6f, 10.6f));
             pen.Line(6, 10, 1.4f, 14.6f, 1.2f);
+        }
+
+        private static void Scroll(IconPen pen) {
+            // an open scroll: a roller top and bottom, wider than the sheet between them, and three lines of writing
+            pen.Box(2.2f, 1.2f, 13.8f, 3.8f, 1.2f, ImDrawFlags.RoundCornersAll);
+            pen.Box(2.2f, 12.2f, 13.8f, 14.8f, 1.2f, ImDrawFlags.RoundCornersAll);
+            pen.Line(4.1f, 3.8f, 4.1f, 12.2f, 1.2f);
+            pen.Line(11.9f, 3.8f, 11.9f, 12.2f, 1.2f);
+            pen.Line(6, 6, 10, 6, 1);
+            pen.Line(6, 8, 10, 8, 1);
+            pen.Line(6, 10, 8.6f, 10, 1);
         }
 
         private static void Backpack(IconPen pen) {

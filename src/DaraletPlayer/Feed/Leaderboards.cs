@@ -41,7 +41,7 @@ namespace DaraletPlayer.Feed {
                 ("Total XP", r => N(r.TotalXp))),
 
             Board("arena", "Arena", "The best arena ratings in a bracket.",
-                o => $"api/leaderboards/arena?size={o.ArenaSize}&scaled={(o.ArenaScaled ? "true" : "false")}&limit={Limit}",
+                o => $"api/leaderboards/arena?size={o.ArenaSize}&scaled=true&limit={Limit}",
                 ("Character", r => r.CharacterName),
                 ("Rating", r => N(r.Rating)),
                 ("W / L / D", r => $"{r.Wins ?? 0} / {r.Losses ?? 0} / {r.Draws ?? 0}")),

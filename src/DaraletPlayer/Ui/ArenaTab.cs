@@ -20,14 +20,12 @@ namespace DaraletPlayer.Ui {
         private string topAskedFor;
 
         private int levels;
-        private bool scaled;
         private bool unrated;
         private bool fellowship;
         private string challengeName = "";
         private string statsName = "";
 
         private int topSize = 1;
-        private bool topScaled;
 
         public ArenaTab(PlayerFeed feed, MarketApi api) {
             this.feed = feed;
@@ -71,10 +69,9 @@ namespace DaraletPlayer.Ui {
 
         private void RenderFinding(ArenaInfo arena) {
             Widgets.Text("Find a duel");
+            Widgets.Tip("Everyone fights on even terms: buffs are removed, worn gear is evened out, and a higher-level "
+                + "fighter is scaled down to the other's level.");
 
-            ImGui.Checkbox("Scaled", ref scaled);
-            Widgets.Tip("The higher-level fighter is scaled down to the other's level (level 10 and up).");
-            ImGui.SameLine();
             ImGui.Checkbox("Unrated", ref unrated);
             Widgets.Tip("Changes no rating or record. Only pairs you with others who asked for unrated.");
             ImGui.SameLine();
@@ -82,7 +79,7 @@ namespace DaraletPlayer.Ui {
             Widgets.Tip("Leaders only: your whole fellowship against another of the same size.");
 
             var busy = arena.CanLeave || !arena.Enabled;
-            var queue = ArenaCommands.Queue(levels, scaled, unrated, fellowship);
+            var queue = ArenaCommands.Queue(levels, unrated, fellowship);
 
             if (Widgets.Button("Queue", !busy, $"Waits for an opponent: {queue}.")) {
                 feed.SendCommand(queue);
@@ -100,10 +97,10 @@ namespace DaraletPlayer.Ui {
 
             var named = BankCommands.Clean(challengeName).Length > 0;
             var challengeTip = "Asks a player to a duel, with the options above: "
-                + $"{ArenaCommands.Challenge("<name>", scaled, unrated, fellowship)}.";
+                + $"{ArenaCommands.Challenge("<name>", unrated, fellowship)}.";
 
             if (Widgets.Button("Challenge", !busy && named, challengeTip)) {
-                feed.SendCommand(ArenaCommands.Challenge(challengeName, scaled, unrated, fellowship));
+                feed.SendCommand(ArenaCommands.Challenge(challengeName, unrated, fellowship));
             }
 
             ImGui.SameLine();
@@ -136,7 +133,7 @@ namespace DaraletPlayer.Ui {
                 ImGui.TableSetupColumn("W / L / D", ImGuiTableColumnFlags.WidthFixed, Widgets.Scaled(90));
                 ImGui.TableSetupColumn("Won", ImGuiTableColumnFlags.WidthStretch);
                 Widgets.HeadersRow(
-                    "1v1 to fellowship-sized duels; scaled ones have their own ratings.",
+                    "1v1 to fellowship-sized duels, each size with its own rating.",
                     $"Elo rating, starting at {arena.StartingRating}.",
                     "Wins, losses and draws.",
                     "Share of duels won.");
@@ -195,7 +192,7 @@ namespace DaraletPlayer.Ui {
                 ImGui.SameLine();
                 Widgets.Text($"#{duel.Id} {duel.Sides}");
                 ImGui.SameLine();
-                Widgets.TextDisabled($"{Bracket(duel.Size, duel.Scaled, duel.Rated)}{map}, {duel.State}");
+                Widgets.TextDisabled($"{Bracket(duel.Size, duel.Rated)}{map}, {duel.State}");
             }
         }
 
@@ -221,7 +218,7 @@ namespace DaraletPlayer.Ui {
                 Widgets.Text($"{result.Sides}: {outcome}");
                 ImGui.SameLine();
                 var ago = MarketSearch.Span(result.EndedAgo + since);
-                Widgets.TextDisabled($"{Bracket(result.Size, result.Scaled, result.Rated)}, {ago} ago");
+                Widgets.TextDisabled($"{Bracket(result.Size, result.Rated)}, {ago} ago");
             }
         }
 
@@ -243,12 +240,9 @@ namespace DaraletPlayer.Ui {
                 ImGui.SameLine();
             }
 
-            if (ImGui.Checkbox("Scaled##arena-top-scaled", ref topScaled)) {
-                changed = true;
-            }
-            Widgets.Tip("Scaled duels have ratings of their own.");
+            ImGui.NewLine();
 
-            var path = Leaderboards.Arena.Path(new LeaderboardOptions { ArenaSize = topSize, ArenaScaled = topScaled });
+            var path = Leaderboards.Arena.Path(new LeaderboardOptions { ArenaSize = topSize });
             var stale = DateTime.UtcNow - top.UpdatedAt > TopRefresh && !top.Busy && top.Error == null;
 
             if (changed || topAskedFor != path || stale) {
@@ -273,8 +267,8 @@ namespace DaraletPlayer.Ui {
             }
         }
 
-        private static string Bracket(int size, bool scaled, bool rated) {
-            return $"{size}v{size}{(scaled ? " scaled" : "")}{(rated ? "" : ", unrated")}";
+        private static string Bracket(int size, bool rated) {
+            return $"{size}v{size}{(rated ? "" : ", unrated")}";
         }
     }
 }

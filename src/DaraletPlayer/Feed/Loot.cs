@@ -45,7 +45,6 @@ namespace DaraletPlayer.Feed {
                 ["ArmorAttackMod"] = (i => i.Item?.ArmorAttackMod, true),
                 ["ArmorShieldMod"] = (i => i.Item?.ArmorShieldMod, true),
                 ["ArmorDualWieldMod"] = (i => i.Item?.ArmorDualWieldMod, true),
-                ["ArmorThieveryMod"] = (i => i.Item?.ArmorThieveryMod, true),
                 ["ArmorRunMod"] = (i => i.Item?.ArmorRunMod, true),
                 ["ArmorStaminaRegenMod"] = (i => i.Item?.ArmorStaminaRegenMod, true),
                 ["ArmorPhysicalDefMod"] = (i => i.Item?.ArmorPhysicalDefMod, true),
@@ -176,7 +175,6 @@ namespace DaraletPlayer.Feed {
             ["ArmorAttackMod"] = new[] { "Bonus to Attack Skill" },
             ["ArmorShieldMod"] = new[] { "Bonus to Shield Skill" },
             ["ArmorDualWieldMod"] = new[] { "Bonus to Dual Wield Skill" },
-            ["ArmorThieveryMod"] = new[] { "Bonus to Thievery Skill" },
             ["ArmorRunMod"] = new[] { "Bonus to Run Skill" },
             ["ArmorStaminaRegenMod"] = new[] { "Bonus to Stamina Regen" },
             ["ArmorPhysicalDefMod"] = new[] { "Bonus to Physical Defense" },
@@ -562,6 +560,7 @@ namespace DaraletPlayer.Feed {
                 }
 
                 list.Rules.RemoveAll(r => r == null);
+                LootUpgrade.Apply(list);
                 return list;
             }
             catch (Exception ex) {

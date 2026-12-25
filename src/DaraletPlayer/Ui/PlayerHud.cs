@@ -136,6 +136,11 @@ namespace DaraletPlayer.Ui {
                 gamePanels.Get<CreatureAppraisalPanel>()?.Window, gamePanels.Get<SpellbookPanel>()?.Appraisal.Window);
             ItemTooltip.Scale = () => settings.Data.ClampedItemTextScale;
             Panes.Settings = settings;
+            // asked for while a found recipe's tooltip shows, so it's right for one learned since
+            FoundRecipes.Learned = wcid => {
+                feed.Refresh(PlayerFeed.KindRecipes, RecipesPanel.RefreshInterval);
+                return (feed.Recipes != null, feed.Recipes?.Known(wcid));
+            };
             Widgets.RetailBars = () => settings.Data.RetailVitalBars;
             Widgets.BoldVitals = () => settings.Data.BoldVitalText;
             Widgets.TooltipsHidden = () => settings.Data.TooltipsNeedAlt
@@ -164,6 +169,9 @@ namespace DaraletPlayer.Ui {
                 ("Quests", TabIcon.Quill, "Your quests, what the game's Contracts panel lists: their progress and timers, "
                     + "who gives them and who takes them back, and where, with an arrow to point you there.",
                     questsTab.Render),
+                ("Recipes", TabIcon.Scroll, "Your trade skills' Recipe Books: what you can make, your chance of it and what "
+                    + "you carry for it, the found recipes you've learned and still could, and the tinkering guide.",
+                    gamePanels.Get<RecipesPanel>().RenderTab),
                 ("Market", TabIcon.CoinPurse, "Your listings, sales and expired items, the Market Broker's actions near "
                     + "the market stand, and a search of everything on the market.", marketTab.Render),
                 ("Arena", TabIcon.CrossedSwords, "Your arena ratings and where you stand, the /arena commands as buttons, "
@@ -401,6 +409,7 @@ namespace DaraletPlayer.Ui {
                 ItemUser.Icons = null;
                 ItemTooltip.Scale = () => 1;
                 Panes.Settings = null;
+                FoundRecipes.Learned = wcid => (false, null);
                 Widgets.RetailBars = () => false;
                 Widgets.BoldVitals = () => false;
                 Widgets.TooltipsHidden = () => false;

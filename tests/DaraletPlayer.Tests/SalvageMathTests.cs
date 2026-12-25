@@ -14,6 +14,17 @@ namespace DaraletPlayer.Tests {
         }
 
         [TestMethod]
+        public void ALoupeGetsAQuarterMoreFromGems() {
+            const int agate = 10;
+            const int steel = 64;
+
+            // 5 units, and 1.25 more: one, or two a quarter of the time
+            Assert.AreEqual((6, 7), SalvageMath.Units(8, agate, loupe: true));
+            Assert.AreEqual((5, 5), SalvageMath.Units(8, agate));
+            Assert.AreEqual((5, 5), SalvageMath.Units(8, steel, loupe: true));
+        }
+
+        [TestMethod]
         public void TiersAreTheWorkmanshipRoundedAndHeld() {
             Assert.AreEqual(5, SalvageMath.Tier(5.4));
             Assert.AreEqual(6, SalvageMath.Tier(5.6));

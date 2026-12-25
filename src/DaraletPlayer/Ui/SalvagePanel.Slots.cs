@@ -252,7 +252,7 @@ namespace DaraletPlayer.Ui {
             var entry = EntryOf(id);
 
             if (entry != null && entry.Material != 0) {
-                var units = SalvageMath.Units(entry.Workmanship);
+                var units = SalvageMath.Units(entry.Workmanship, entry.Material, HasLoupe);
                 var unitText = units.Min == units.Max ? $"{units.Min}" : $"{units.Min}-{units.Max}";
                 lines.Add(new ItemLine("Salvage", ItemLineStyle.Heading));
                 lines.Add(new ItemLine($"Makes {unitText} units of W{SalvageMath.Tier(entry.Workmanship)} "

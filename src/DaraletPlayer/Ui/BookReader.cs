@@ -18,8 +18,17 @@ namespace DaraletPlayer.Ui {
         /// <summary>The book was handed to the game's own window (to write in it), so the plugin's stays away.</summary>
         public bool HandedToGame { get; set; }
 
-        /// <summary>What the window shows: the open book, while it's wanted and the game's window hasn't got it.</summary>
-        public object Showing => Open != null && !HandedToGame && Wanted() ? Open : null;
+        /// <summary>
+        /// Asked of each book as it's opened: true for one another window shows (a Recipe Book, RecipesPanel), which the
+        /// Book window then leaves alone.
+        /// </summary>
+        public Func<BookData, bool> TakenBy { get; set; } = book => false;
+
+        /// <summary>The open book is another window's (TakenBy).</summary>
+        public bool Taken { get; private set; }
+
+        /// <summary>What the window shows: the open book, while it's wanted and no other window has got it.</summary>
+        public object Showing => Open != null && !Taken && !HandedToGame && Wanted() ? Open : null;
 
         public BookReader() {
             CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
@@ -27,6 +36,7 @@ namespace DaraletPlayer.Ui {
 
         public void Close() {
             Open = null;
+            Taken = false;
         }
 
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
@@ -40,8 +50,10 @@ namespace DaraletPlayer.Ui {
 
                 if (book != null) {
                     Open = book;
+                    Taken = TakenBy(book);
                     PluginCore.LogFile($"[book] 0x{book.BookId:X8} opened: {book.Pages.Count} of {book.MaxPages} pages, "
-                        + $"{book.MaxCharsPerPage} letters a page");
+                        + $"{book.MaxCharsPerPage} letters a page"
+                        + (Taken ? ", for the Recipes window" : ""));
                     return;
                 }
 

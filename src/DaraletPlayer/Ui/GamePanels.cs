@@ -20,6 +20,7 @@ namespace DaraletPlayer.Ui {
         private readonly List<GamePanel> panels;
 
         public GamePanels(Settings settings, ItemIcons icons, PlayerFeed feed) {
+            var book = new BookPanel(settings);
             panels = new List<GamePanel> {
                 new VitalsPanel(settings),
                 new PowerBarPanel(settings),
@@ -30,7 +31,8 @@ namespace DaraletPlayer.Ui {
                 new EffectsPanel(settings, icons, beneficial: true),
                 new EffectsPanel(settings, icons, beneficial: false),
                 new VitaePanel(settings),
-                new BookPanel(settings),
+                book,
+                new RecipesPanel(settings, icons, feed, book.Reader),
                 new LinkPanel(settings),
                 new VendorPanel(settings, icons, feed),
                 new CreatureAppraisalPanel(settings, icons),

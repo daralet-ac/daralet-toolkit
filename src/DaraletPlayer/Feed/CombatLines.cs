@@ -40,6 +40,7 @@ namespace DaraletPlayer.Feed {
             (Line($@"You \S+ {Target} for {Points} of periodic [^.!]*damage"), CombatKind.YouPeriodic, null),
             (Line($@"You \S+ {Target} for {Points} of (?:\w+ )?damage"), CombatKind.YouHit, null),
             (Line($@"You follow up your .+ with a quick riposte, dealing (?<n>\d+) (?:.* to {Target}!?$)?"), CombatKind.YouHit, null),
+            (Line($@"Your Spiked Plating deals (?<n>\d+) damage back to {Target}[.!]?$"), CombatKind.YouHit, null),
             (Line(@"You deflect (?<n>\d+) damage back"), CombatKind.YouHit, null),
             (Line($@"You \S+ {Target} for {Points} with "), CombatKind.YouSpell, null),
             (Line($@"With .+ you drain {Points} of \w+ from {Target}[.!]?$"), CombatKind.YouSpell, null),
@@ -53,6 +54,8 @@ namespace DaraletPlayer.Feed {
             (Line($@"{Who} (?:\w+ )?heals you for (?<n>\d+) \w+ points"), CombatKind.Healing, null),
             (Line($@"{Who} casts .+ and restores {Points} of your "), CombatKind.Healing, null),
             (Line($@"{Who} restores {Points} of (?:Health|Stamina|Mana)"), CombatKind.Healing, null),
+            // a jewelry imbue: "Second Wind restores 60 points of your stamina."
+            (Line($@"{Who} restores {Points} of your (?:health|stamina|mana)"), CombatKind.Healing, null),
 
             (Line($@"You cast .+ and drain {Points} of your "), CombatKind.SpellOnYou, null),
             (Line($@"You receive {Points} of periodic harm"), CombatKind.SpellOnYou, null),

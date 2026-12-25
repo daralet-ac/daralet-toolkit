@@ -41,9 +41,12 @@ namespace DaraletPlayer.Ui {
                 minSize: new Vector2(200, 180), padding: Vector2.Zero) {
             this.reader = reader;
             reader.Wanted = () => Options.Replace;
-            interceptor = new GamePanelInterceptor("Book", GamePanelId, () => Options.Replace, Window);
+            interceptor = new GamePanelInterceptor("Book", GamePanelId, () => Options.Replace && !reader.Taken, Window);
             CoreManager.Current.RenderFrame += Core_RenderFrame;
         }
+
+        /// <summary>The books being opened, for the Recipes window, which shows the Recipe Books.</summary>
+        public BookReader Reader => reader;
 
         protected override string ReplaceTip => "Opens the plugin's Book window instead of the game's book window when you "
             + "read a book, note or anything else with writing in it. Writing in one is still the game's: Write, in the "

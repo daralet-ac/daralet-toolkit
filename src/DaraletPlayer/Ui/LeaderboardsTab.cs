@@ -96,8 +96,7 @@ namespace DaraletPlayer.Ui {
                 ImGui.SameLine();
             }
 
-            ImGui.Checkbox("Scaled", ref options.ArenaScaled);
-            Widgets.Tip("Scaled duels have ratings of their own.");
+            ImGui.NewLine();
         }
 
         private void RenderCapstoneOptions() {

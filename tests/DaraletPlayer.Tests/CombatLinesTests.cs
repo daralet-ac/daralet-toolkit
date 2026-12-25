@@ -50,6 +50,8 @@ namespace DaraletPlayer.Tests {
         [DataRow("With Revitalize Self you restore 80 points of Stamina to yourself.", CombatKind.StaminaHealing, 80)]
         [DataRow("Arwen casts Mana Boost Other and restores 50 points of your Mana.", CombatKind.ManaHealing, 50)]
         [DataRow("With Mana Boost Self you restore 30 points of Health to yourself.", CombatKind.Healing, 30)]
+        [DataRow("Your Spiked Plating deals 14 damage back to Drudge Skulker.", CombatKind.YouHit, 14)]
+        [DataRow("Second Wind restores 25 points of your stamina.", CombatKind.StaminaHealing, 25)]
         [DataRow("You receive 9 points of periodic mana.", CombatKind.ManaHealing, 9)]
         public void ReadsDamageAndHealing(string text, CombatKind kind, int amount) {
             var line = Read(text);

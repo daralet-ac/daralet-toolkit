@@ -97,7 +97,6 @@ namespace DaraletPlayer.Feed {
         [DataMember(Name = "armorAttackMod")] public double? ArmorAttackMod;
         [DataMember(Name = "armorShieldMod")] public double? ArmorShieldMod;
         [DataMember(Name = "armorDualWieldMod")] public double? ArmorDualWieldMod;
-        [DataMember(Name = "armorThieveryMod")] public double? ArmorThieveryMod;
         [DataMember(Name = "armorRunMod")] public double? ArmorRunMod;
         [DataMember(Name = "armorStaminaRegenMod")] public double? ArmorStaminaRegenMod;
         [DataMember(Name = "armorPhysicalDefMod")] public double? ArmorPhysicalDefMod;

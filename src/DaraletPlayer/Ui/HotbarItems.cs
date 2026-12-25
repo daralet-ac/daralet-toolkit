@@ -18,6 +18,7 @@ namespace DaraletPlayer.Ui {
         private static int snapshotVersion = -1;
         private static readonly List<WorldObject> mine = new List<WorldObject>();
         private static readonly Dictionary<(int Wcid, string Name), int> counts = new Dictionary<(int, string), int>();
+        private static readonly Dictionary<int, int> byWcid = new Dictionary<int, int>();
 
         /// <summary>Whether you carry or wear it: in your main pack, a pack in it, or on you.</summary>
         public static bool IsMine(WorldObject item) {
@@ -59,6 +60,7 @@ namespace DaraletPlayer.Ui {
             snapshotVersion = InventoryChanges.Version;
             mine.Clear();
             counts.Clear();
+            byWcid.Clear();
 
             // every object, by the container it says it's in: GetInventory can go stale
             foreach (var item in CoreManager.Current.WorldFilter.GetAll().Cast<WorldObject>()) {
@@ -69,8 +71,18 @@ namespace DaraletPlayer.Ui {
                 mine.Add(item);
                 var kind = KindOf(item);
                 counts.TryGetValue(kind, out var count);
-                counts[kind] = count + Math.Max(1, StackText.FromDecal(item.Values(LongValueKey.StackCount, 1)));
+                var stack = Math.Max(1, StackText.FromDecal(item.Values(LongValueKey.StackCount, 1)));
+                counts[kind] = count + stack;
+                byWcid.TryGetValue(item.Type, out var sameWcid);
+                byWcid[item.Type] = sameWcid + stack;
             }
+        }
+
+        /// <summary>How many you carry of a weenie, by its class id: every stack added up, or how many of them.</summary>
+        public static int CountOf(uint wcid) {
+            Snapshot();
+            byWcid.TryGetValue(unchecked((int)wcid), out var count);
+            return count;
         }
 
         private static (int Wcid, string Name) KindOf(WorldObject item) => (item.Type, item.Name ?? "");

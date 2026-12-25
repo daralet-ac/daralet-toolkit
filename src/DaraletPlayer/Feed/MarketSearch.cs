@@ -135,7 +135,7 @@ namespace DaraletPlayer.Feed {
 
         private static readonly string[] SalvageMaterials = new[] {
             "Brass", "Bronze", "Copper", "Gold", "Iron", "Pyreal", "Silver", "Steel", "Leather", "Armoredillo Hide", "Gromnie Hide",
-            "Reed Shark Hide", "Linen", "Satin", "Silk", "Velvet", "Wool", "Wood", "Ebony", "Mahogany", "Oak", "Pine", "Teak",
+            "Reed Shark Hide", "Linen", "Satin", "Silk", "Velvet", "Wool", "Mattekar Hide", "Ebony", "Mahogany", "Oak", "Pine", "Teak",
         }.Concat(Gems).Distinct().ToArray();
 
         /// <summary>
@@ -145,10 +145,10 @@ namespace DaraletPlayer.Feed {
         /// </summary>
         public static readonly (string Value, string Label)[] ItemMaterials = Materials(
             "Brass", "Bronze", "Copper", "Gold", "Iron", "Pyreal", "Silver", "Steel",
-            "Ebony", "Mahogany", "Oak", "Pine", "Teak", "Wood",
+            "Ebony", "Mahogany", "Oak", "Pine", "Teak",
             "Alabaster", "Granite", "Marble", "Obsidian", "Sandstone", "Serpentine",
             "Ceramic", "Porcelain", "Ivory",
-            "Leather", "Armoredillo Hide", "Gromnie Hide", "Reed Shark Hide",
+            "Leather", "Armoredillo Hide", "Gromnie Hide", "Reed Shark Hide", "Mattekar Hide",
             "Linen", "Satin", "Silk", "Velvet", "Wool")
             .Concat(Materials(Gems.Where(g => g != "Serpentine").ToArray()))
             .ToArray();
@@ -345,7 +345,7 @@ namespace DaraletPlayer.Feed {
                 ("war magic", "ArmorWarMagicMod", cloth), ("life magic", "ArmorLifeMagicMod", cloth),
                 ("mana regen", "ArmorManaRegenMod", cloth), ("mana conversion", "ArmorManaConversionMod", cloth),
                 ("attack", "ArmorAttackMod", lightHeavy), ("shield", "ArmorShieldMod", lightHeavy),
-                ("dual wield", "ArmorDualWieldMod", light), ("thievery", "ArmorThieveryMod", light), ("run", "ArmorRunMod", light),
+                ("dual wield", "ArmorDualWieldMod", light), ("run", "ArmorRunMod", light),
                 ("stamina regen", "ArmorStaminaRegenMod", light), ("melee defense", "ArmorPhysicalDefMod", heavy),
                 ("magic defense", "ArmorMagicDefMod", heavy), ("two-handed", "ArmorTwohandedCombatMod", heavy),
                 ("health regen", "ArmorHealthRegenMod", heavy), ("perception", "ArmorPerceptionMod", allWeights),
@@ -394,6 +394,8 @@ namespace DaraletPlayer.Feed {
                 new[] { ("", "Any") }.Concat(new[] {
                     "Protection", "Vulnerability", "Artifice", "Growth", "Duplication", "Detonation", "Crushing", "Intensity", "Shielding",
                     "Reduction", "Might", "Aggression", "Assailment", "Swift Killer", "Treachery", "Evasion", "Absorption", "Exposure", "Avoidance",
+                    "Rallying", "Bastion", "Reaping", "Pursuit", "Flurry", "Longshot", "Bracing", "Grit", "Reflexes", "Negation",
+                    "Attunement", "Retribution", "Precision", "Scrutiny", "Guidance", "Misdirection", "Shadows",
                 }.Select(e => (e, e))).ToArray());
             yield return F("SigilTrinket", "Min proc chance %", "minProcChance", FilterKind.Percent, "How likely it is to trigger, as a percentage.");
             yield return F("SigilTrinket", "Max cooldown", "maxCooldown", FilterKind.Number, "Seconds between triggers.");
@@ -402,7 +404,7 @@ namespace DaraletPlayer.Feed {
             yield return F("SigilTrinket", "Max mana reserved %", "maxManaReserved", FilterKind.Percent, "Mana it holds back while worn, as a percentage.");
 
             yield return F("Salvage", "For", "salvageTargetType", FilterKind.Choice, "What the salvage is used on.",
-                Choices("Weapon", "Weapon", "Armor", "Armor", "Jewelry", "Jewelry"));
+                Choices("Weapon", "Weapon", "Armor", "Armor", "Jewelry", "Jewelry", "SigilTrinket", "Sigil trinkets"));
             yield return F("Salvage", "Material", "salvageMaterial", FilterKind.Choice, "The salvage material.", Names(SalvageMaterials));
             yield return F("Salvage", "Min workmanship", "minWorkmanship", FilterKind.Number, "The bag's workmanship.");
             yield return F("Salvage", "Max workmanship", "maxWorkmanship", FilterKind.Number, "The bag's workmanship.");
@@ -427,7 +429,9 @@ namespace DaraletPlayer.Feed {
             yield return F("Misc", "Gem material", "gemMaterial", FilterKind.Choice, "For gems: the material.", Names(Gems));
             yield return F("Misc", "Min gem quality", "minGemQuality", FilterKind.Number, "For gems: the quality.");
             yield return F("Misc", "Max gem quality", "maxGemQuality", FilterKind.Number, "For gems: the quality.");
-            yield return F("Misc", "Trophy", "trophyType", FilterKind.Text, "For trophies: the kind, as its name says (Drudge Charm, Olthoi Claw...).");
+            yield return F("Misc", "Trophy", "trophyType", FilterKind.Text,
+                "For trophies: the kind, by its type rather than its name, which has the creature it came from: a "
+                + "\"Superior Lich Skull\" is a Skull (Drudge Charm, Olthoi Claw, Skull...).");
             yield return F("Misc", "Min trophy quality", "minTrophyQuality", FilterKind.Number, "For trophies: the quality.");
             yield return F("Misc", "Max trophy quality", "maxTrophyQuality", FilterKind.Number, "For trophies: the quality.");
         }

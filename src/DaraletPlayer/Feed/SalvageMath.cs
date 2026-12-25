@@ -47,15 +47,29 @@ namespace DaraletPlayer.Feed {
         /// <summary>MaterialType.Teak, the highest material with salvage.</summary>
         private const int HighestMaterial = 77;
 
+        /// <summary>The Gemcutter's Loupe (WeaponTreatment.GemcuttersLoupeWcid): carried, gems give a quarter more.</summary>
+        public const int LoupeWcid = 1068161;
+        private const double LoupeBonus = 0.25;
+
         /// <summary>
         /// The units an item gives (GetStructure): 1 + workmanship / 2 rounded down, an odd workmanship having an even
-        /// chance of one more. Its fewest and most.
+        /// chance of one more; a gem's a quarter more with a Gemcutter's Loupe carried, a part of a unit being a chance of
+        /// one. Its fewest and most.
         /// </summary>
-        public static (int Min, int Max) Units(double workmanship) {
+        public static (int Min, int Max) Units(double workmanship, int material = 0, bool loupe = false) {
             var whole = (int)(workmanship <= 0 ? 1 : workmanship);
             var min = 1 + whole / 2;
-            return (min, whole % 2 == 1 ? min + 1 : min);
+            var max = whole % 2 == 1 ? min + 1 : min;
+
+            if (!loupe || !IsGem(material)) {
+                return (min, max);
+            }
+
+            return (min + (int)Math.Floor(min * LoupeBonus), max + (int)Math.Ceiling(max * LoupeBonus));
         }
+
+        /// <summary>MaterialType Agate to Zircon, the gems.</summary>
+        private static bool IsGem(int material) => material >= 10 && material <= 50;
 
         /// <summary>The stack's tier (SalvageStacks.GetTier): the workmanship rounded, held between 1 and 10.</summary>
         public static int Tier(double workmanship) {
@@ -95,7 +109,8 @@ namespace DaraletPlayer.Feed {
         /// The entries by material and tier, the units and stacks of each carried looked up by the stack's weenie
         /// (carried), in material name order then tier.
         /// </summary>
-        public static List<SalvageGroup> Groups(IEnumerable<SalvageEntry> entries, Func<int, (int Units, int Stacks)> carried) {
+        public static List<SalvageGroup> Groups(IEnumerable<SalvageEntry> entries, Func<int, (int Units, int Stacks)> carried,
+            bool loupe = false) {
             var groups = new List<SalvageGroup>();
 
             foreach (var g in entries.Where(e => e.Material != 0).GroupBy(e => (e.Material, Tier: Tier(e.Workmanship)))) {
@@ -104,8 +119,8 @@ namespace DaraletPlayer.Feed {
                     Material = g.Key.Material,
                     Tier = g.Key.Tier,
                     Items = g.Count(),
-                    MinUnits = g.Sum(e => Units(e.Workmanship).Min),
-                    MaxUnits = g.Sum(e => Units(e.Workmanship).Max),
+                    MinUnits = g.Sum(e => Units(e.Workmanship, e.Material, loupe).Min),
+                    MaxUnits = g.Sum(e => Units(e.Workmanship, e.Material, loupe).Max),
                     Carried = have.Units,
                     CarriedStacks = have.Stacks,
                     Value = g.Sum(e => e.Value),

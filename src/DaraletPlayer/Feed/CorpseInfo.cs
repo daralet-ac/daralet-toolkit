@@ -31,6 +31,15 @@ namespace DaraletPlayer.Feed {
         /// after it (mods, sockets, wield requirements), which the item's lines show already; null from an older server.
         /// </summary>
         [DataMember(Name = "use")] public string Use;
+
+        /// <summary>What a found recipe would teach; null for anything else, or from an older server.</summary>
+        [DataMember(Name = "foundRecipe")] public FoundRecipeCopyInfo FoundRecipe;
+
+        /// <summary>
+        /// What crafting has put on the item (treatments, modifications, imbues), a line each, in the server's words; null
+        /// for none, or from an older server.
+        /// </summary>
+        [DataMember(Name = "crafted")] public List<string> Crafted;
     }
 
     [DataContract]

@@ -76,7 +76,6 @@ namespace DaraletPlayer.Feed {
             PerSlot("Attack (armor)", l => l.ArmorAttackMod, CompareFormat.Percent),
             PerSlot("Shield", l => l.ArmorShieldMod, CompareFormat.Percent),
             PerSlot("Dual wield", l => l.ArmorDualWieldMod, CompareFormat.Percent),
-            PerSlot("Thievery", l => l.ArmorThieveryMod, CompareFormat.Percent),
             PerSlot("Run", l => l.ArmorRunMod, CompareFormat.Percent),
             PerSlot("Stamina regen", l => l.ArmorStaminaRegenMod, CompareFormat.Percent),
             PerSlot("Melee defense (armor)", l => l.ArmorPhysicalDefMod, CompareFormat.Percent),
