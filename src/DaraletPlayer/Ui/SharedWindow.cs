@@ -286,7 +286,9 @@ namespace DaraletPlayer.Ui {
                 }
             }
 
-            if (opened && settings.Data.SharedWindowAttach && ClientElements.CloseGamePanel()) {
+            // a window opened in place of the game's panel open now closes that itself, once it's drawn
+            if (opened && settings.Data.SharedWindowAttach
+                && !windows.First(w => w.Id == current).Window.TakingGamePanel && ClientElements.CloseGamePanel()) {
                 PluginCore.LogFile($"[shared-window] {current} opened: the game's panel closed");
             }
 
@@ -321,7 +323,8 @@ namespace DaraletPlayer.Ui {
             if (shown == true && panelWasShown == false && current != null) {
                 var window = windows.First(w => w.Id == current).Window;
 
-                if (window.Visible) {
+                // not for the panel it's standing in for: a Recipe Book's opening closed the Recipes window it had opened
+                if (window.Visible && !window.TakingGamePanel) {
                     window.Visible = false;
                     PluginCore.LogFile($"[shared-window] a game panel opened: {current} closed");
                 }

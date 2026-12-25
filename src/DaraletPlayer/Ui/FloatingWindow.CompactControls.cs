@@ -13,8 +13,12 @@ namespace DaraletPlayer.Ui {
 
             if (showToggle) {
                 var visible = Visible;
+                // sharing, it's on or off by which window was opened last, which looked like the setting undoing itself
+                var sharesTip = SharesNow?.Invoke() == true
+                    ? " It shares its place with the other panels, so this unticks when another one opens there."
+                    : "";
 
-                if (Form.FlowCheck(ref first, $"Enabled##{id}-visible", ref visible, tip)) {
+                if (Form.FlowCheck(ref first, $"Enabled##{id}-visible", ref visible, tip + sharesTip)) {
                     Visible = visible;
                 }
             }

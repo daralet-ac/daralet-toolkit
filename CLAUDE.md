@@ -729,9 +729,11 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   the Spellcrafter's Tome, with pages of its own, isn't one), the `BookReader` marks it `Taken`, which the Book window
   leaves alone, and a second `GamePanelInterceptor` on the book panel closes the game's. The Book window's own only closes
   the game's with a book to show (`BookPanel.WantsGamePanel`), and both only once their own window is on screen
-  (`GamePanelInterceptor`'s `onceDrawn`, `FloatingWindow.DrawnBox`), or a book that couldn't be drawn opened nothing;
-  `[game-panels]` says so in log.txt after a second, and `[book]` what was known each time the game's window opens. Read as a book uses the book again and lets it through. It
-  can share the shared window (`recipes`: its settings' Place, or its right-click menu), but starts in a window of its own,
+  (`GamePanelInterceptor`'s `onceDrawn`, `FloatingWindow.DrawnBox`), or a book that couldn't be drawn opened nothing
+  (attached, the shared window closed the Recipes window for the very book panel it was opened for, so it leaves a
+  window alone while `FloatingWindow.TakingGamePanel`, the interceptor's word that the panel is its own to replace);
+  `[game-panels]` says so in log.txt after a second, and `[book]` what was known each time the game's window opens.
+  Read as a book uses the book again and lets it through. It can share the shared window (`recipes`: its settings' Place, or its right-click menu), but starts in a window of its own,
   to keep beside your packs (`SharedWindow.SeparateOnce`, as the Book window). Untested in the game when written.
 - **Window overrides** (`Ui/WindowOverrides.cs`, `Ui/ClientElements.cs`): whether the plugin's Inventory, Quests,
   Social, Map and Character Stats windows stand in for the game's panels, each on or off by itself

@@ -69,6 +69,8 @@ namespace DaraletPlayer.Ui {
 
         private void Core_RenderFrame(object sender, EventArgs e) {
             try {
+                window.TakingGamePanel = false;
+
                 if (CoreManager.Current.CharacterFilter.LoginStatus != 3 || !wanted() || HideGameUi.On) {
                     return;
                 }
@@ -92,6 +94,8 @@ namespace DaraletPlayer.Ui {
                     return;
                 }
 
+                window.TakingGamePanel = true;
+
                 if (onceDrawn && window.DrawnBox == null) {
                     WaitForWindow();
                     return;
@@ -112,9 +116,11 @@ namespace DaraletPlayer.Ui {
         private void WaitForWindow() {
             if (waitingSince == null) {
                 waitingSince = Environment.TickCount;
-                window.Visible = true;
                 window.BringToFront();
             }
+
+            // every frame till then, not once: anything that closed it meanwhile would leave the game's open for good
+            window.Visible = true;
 
             if (!waitLogged && Environment.TickCount - waitingSince.Value > DrawWaitMs) {
                 waitLogged = true;
