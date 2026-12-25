@@ -47,6 +47,9 @@ namespace DaraletPlayer.Ui {
         /// <summary>The Book window's id, which starts out of the shared window (SeparateBookOnce).</summary>
         private const string BookId = "book";
 
+        /// <summary>The Recipes window's id, which starts out of it too: it's read beside your open packs.</summary>
+        private const string RecipesId = "recipes";
+
         /// <summary>The least height of the strip along the edge that sizes an attached window.</summary>
         private const float MinGripHeight = 6;
 
@@ -91,6 +94,7 @@ namespace DaraletPlayer.Ui {
                 };
                 window.SharedMenu = () => RenderShareItem(id, label);
                 window.SharesNow = () => Shares(id);
+                window.SetShares = shares => SetShared(id, shares);
                 window.PopOut = () => PopOut(id, window);
             }
 
@@ -132,36 +136,41 @@ namespace DaraletPlayer.Ui {
             var data = settings.Data;
 
             if (data.SharedWindowSeparate != null) {
-                SeparateBookOnce(data);
+                SeparateOnce(data);
                 return;
             }
 
             var members = data.SharedWindowMembers ?? new List<string>();
             data.SharedWindowSeparate = windows.Select(w => w.Id).Where(id => !members.Contains(id)).ToList();
             data.SharedWindow = true;
-            SeparateBookOnce(data);
+            SeparateOnce(data);
             settings.Changed();
             PluginCore.LogFile("[shared-window] on, every window sharing it but "
                 + (data.SharedWindowSeparate.Count == 0 ? "none" : string.Join(", ", data.SharedWindowSeparate)));
         }
 
         /// <summary>
-        /// Takes the Book window out of the shared window, once for any settings: it started in it. Where it shows then is
-        /// its own place (its default, never having had one).
+        /// Takes the windows that start out of the shared window out of it, once for any settings: the Book window, which
+        /// started in it, and the Recipes window, new to it. Where each shows then is its own place.
         /// </summary>
-        private void SeparateBookOnce(SettingsData data) {
-            if (data.SharedWindowBookSeparated) {
+        private void SeparateOnce(SettingsData data) {
+            SeparateOnce(data, BookId, ref data.SharedWindowBookSeparated);
+            SeparateOnce(data, RecipesId, ref data.SharedWindowRecipesSeparated);
+        }
+
+        private void SeparateOnce(SettingsData data, string id, ref bool separated) {
+            if (separated) {
                 return;
             }
 
-            data.SharedWindowBookSeparated = true;
+            separated = true;
 
-            if (!data.SharedWindowSeparate.Contains(BookId)) {
-                data.SharedWindowSeparate.Add(BookId);
+            if (!data.SharedWindowSeparate.Contains(id)) {
+                data.SharedWindowSeparate.Add(id);
             }
 
             settings.Changed();
-            PluginCore.LogFile("[shared-window] the Book window now opens in a window of its own");
+            PluginCore.LogFile($"[shared-window] {id} starts in a window of its own");
         }
 
         /// <summary>
@@ -540,6 +549,7 @@ namespace DaraletPlayer.Ui {
                 window.Follows = null;
                 window.Header = null;
                 window.SharesNow = null;
+                window.SetShares = null;
                 window.PopOut = null;
             }
         }

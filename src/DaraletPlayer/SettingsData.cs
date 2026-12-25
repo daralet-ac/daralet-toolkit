@@ -292,6 +292,9 @@ namespace DaraletPlayer {
         /// </summary>
         [DataMember(Name = "sharedWindowBookSeparated")] public bool SharedWindowBookSeparated;
 
+        /// <summary>The Recipes window has been kept out of the shared window once, as the Book window was.</summary>
+        [DataMember(Name = "sharedWindowRecipesSeparated")] public bool SharedWindowRecipesSeparated;
+
         /// <summary>A row of tabs at the top of the shared window, one for each window in it.</summary>
         [DataMember(Name = "sharedWindowTabs")] public bool SharedWindowTabs;
 

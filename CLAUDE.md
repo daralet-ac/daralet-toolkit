@@ -720,12 +720,17 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   something, your quality in each trait, what it teaches, and the copies you carry with Learn (a plain Use). **Tinkering**: the
   guide. `RecipeRules` has the server's sums (`SkillCheck.GetSkillChance`, 0.03 a point; Deft takes a share of the chance to
   fail) and `FoundRecipes` the traits and bands: change them with daralet-ACE's `FoundRecipe`. A step with `varies` goes by
-  the item's workmanship too, so no chance is shown. **Replace** (off to start, Client UI Override's Recipes) opens it when a
-  Recipe Book is used: told from other books by its first page, "Weaving Recipes" with no author (`RecipeBooks.SkillOf`;
+  the item's workmanship too, so no chance is shown. **Replace** (Client UI Override's Recipes; switched on once for any settings, `RecipesOptions.ReplaceStarted`, the user's
+  call) opens it when a Recipe Book is used, the moment the client's own use message goes out (`ClientDispatch`, 0xF7B1
+  action 0x0036), by the book's wcid (`RecipeBooks.SkillOfItem`: a new Recipe Book needs a row there). The first build
+  waited for the server's pages, and a double-click was reported to open nothing at all; why wasn't found (the pages of all
+  ten books read fine here), so `[recipes]` and `[book]` lines in log.txt say what was used and which window got it. When
+  the pages come, the book's told from others by its first page, "Weaving Recipes" with no author (`RecipeBooks.SkillOf`;
   the Spellcrafter's Tome, with pages of its own, isn't one), the `BookReader` marks it `Taken`, which the Book window
-  leaves alone, and a second `GamePanelInterceptor` on the book panel closes the game's. Read as a book uses the book again
-  and lets it through. It's not one of the shared window's: you want your packs open beside it. Untested in the game
-  when written.
+  leaves alone, and a second `GamePanelInterceptor` on the book panel closes the game's. The Book window's own only closes
+  the game's with a book to show (`BookPanel.WantsGamePanel`). Read as a book uses the book again and lets it through. It
+  can share the shared window (`recipes`: its settings' Place, or its right-click menu), but starts in a window of its own,
+  to keep beside your packs (`SharedWindow.SeparateOnce`, as the Book window). Untested in the game when written.
 - **Window overrides** (`Ui/WindowOverrides.cs`, `Ui/ClientElements.cs`): whether the plugin's Inventory, Quests,
   Social, Map and Character Stats windows stand in for the game's panels, each on or off by itself
   (`SettingsData.ToolbarInventory`, `ToolbarQuests`, `ToolbarSocial`, `ToolbarMap`, `ToolbarCharacter`, off to start,
@@ -757,7 +762,7 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   **Shared window** (`Ui/SharedWindow.cs`, on a line of its own in Client UI Override, under the rows: Shared window, Tabs and Attach to toolbar
   (`SharedWindow.RenderSettings`); `SettingsData.SharedWindow`, on for
   everyone, the user's call, November 2026): the Inventory, Map, Social, Quests, Character, Attributes, Spellbook,
-  Options, Buffs, Debuffs, Vitae, Link Status and Book windows share one place on screen, as the game's panels do, all but those kept
+  Options, Buffs, Debuffs, Vitae, Link Status, Book and Recipes windows share one place on screen, as the game's panels do, all but those kept
   separate (`SharedWindowSeparate`, by window id). Each window says so for itself, not the Config tab: **Separate** at
   the end of the shared window's tabs takes the one showing out, and **Share with the other panels**, ticked while it
   shares, at the top of its right-click menu's window items (`FloatingWindow.SharedMenu`), takes it out or puts it back.

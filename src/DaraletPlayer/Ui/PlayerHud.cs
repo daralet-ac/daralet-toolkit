@@ -91,7 +91,8 @@ namespace DaraletPlayer.Ui {
                 ("debuffs", "Debuffs", gamePanels.Get("debuffs").Window),
                 ("vitae", "Vitae", gamePanels.Get("vitae").Window),
                 ("link", "Link", gamePanels.Get<LinkPanel>().Window),
-                ("book", "Book", gamePanels.Get<BookPanel>().Window));
+                ("book", "Book", gamePanels.Get<BookPanel>().Window),
+                ("recipes", "Recipes", gamePanels.Get<RecipesPanel>().Window));
             configTab = new ConfigTab(settings, new ClientUiOverride(settings, feed, lootTab.CorpseWindow, sharedWindow,
                 gamePanels), chatTab, hideGameUi, launcher, borderless);
             leaderboardsTab = new LeaderboardsTab(feed, api);

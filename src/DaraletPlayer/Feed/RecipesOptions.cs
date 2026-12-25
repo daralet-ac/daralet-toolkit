@@ -23,6 +23,12 @@ namespace DaraletPlayer.Feed {
         /// <summary>Which found recipes are listed (FoundAll, FoundKnown, FoundUnknown).</summary>
         [DataMember(Name = "foundShow")] public string FoundShow;
 
+        /// <summary>
+        /// Replace has been switched on once: a Recipe Book opens the window unless the player says otherwise (the user's
+        /// call, December 2026), where the other panels' Replace starts off.
+        /// </summary>
+        [DataMember(Name = "replaceStarted")] public bool ReplaceStarted;
+
         public RecipesOptions() {
             SetDefaults();
         }

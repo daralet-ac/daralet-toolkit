@@ -41,9 +41,15 @@ namespace DaraletPlayer.Ui {
                 minSize: new Vector2(200, 180), padding: Vector2.Zero) {
             this.reader = reader;
             reader.Wanted = () => Options.Replace;
-            interceptor = new GamePanelInterceptor("Book", GamePanelId, () => Options.Replace && !reader.Taken, Window);
+            interceptor = new GamePanelInterceptor("Book", GamePanelId, WantsGamePanel, Window);
             CoreManager.Current.RenderFrame += Core_RenderFrame;
         }
+
+        /// <summary>
+        /// Whether to take the game's window's place: only with a book to show in it. One whose message couldn't be read
+        /// stays in the game's window, or using it would open nothing at all.
+        /// </summary>
+        private bool WantsGamePanel() => Options.Replace && !reader.Taken && reader.Open != null;
 
         /// <summary>The books being opened, for the Recipes window, which shows the Recipe Books.</summary>
         public BookReader Reader => reader;

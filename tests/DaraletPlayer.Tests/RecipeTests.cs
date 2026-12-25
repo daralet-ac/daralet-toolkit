@@ -187,6 +187,18 @@ namespace DaraletPlayer.Tests {
             Assert.IsNull(RecipeBooks.SkillOf(null));
         }
 
+        [DataTestMethod]
+        [DataRow(1053991, 38)]
+        [DataRow(1053994, 29)]
+        [DataRow(1053997, 18)]
+        [DataRow(1053999, 42)]
+        // the Spellcrafter's Tome has pages of its own to read
+        [DataRow(1053989, 0)]
+        [DataRow(273, 0)]
+        public void KnowsARecipeBookByItsItem(int wcid, int skill) {
+            Assert.AreEqual(skill, RecipeBooks.SkillOfItem(wcid));
+        }
+
         private static BookData BookOf(string text, uint author = 0) {
             var book = new BookData { BookId = 1 };
             book.Pages.Add(new BookPage { AuthorId = author, Text = text });

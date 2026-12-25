@@ -43,6 +43,9 @@ namespace DaraletPlayer.Ui {
             this.reader = reader;
             reader.TakenBy = Takes;
             interceptor = new GamePanelInterceptor("Recipes", BookPanel.GamePanelId, () => reader.Taken, Window);
+            StartReplace();
+            settings.Swapped += StartReplace;
+            CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
         }
 
         public override string SettingsTab => SettingsTabName;
@@ -69,6 +72,27 @@ namespace DaraletPlayer.Ui {
 
         protected override void RenderContents() {
             Render(Retail);
+        }
+
+        protected override void RenderOwnSettings() {
+            if (!Form.BeginForm("recipes-window-rows")) {
+                return;
+            }
+
+            Form.Label("Place", "Whether the window has a place of its own, or shares the one the Inventory, Quests and "
+                + "other panels take turns in.");
+            var shares = Window.SharesNow?.Invoke() ?? false;
+            ImGui.BeginDisabled(!settings.Data.SharedWindow);
+
+            if (ImGui.Checkbox("Share with the other panels##recipes-shares", ref shares)) {
+                Window.SetShares?.Invoke(shares);
+            }
+
+            ImGui.EndDisabled();
+            Widgets.Tip("Shows the Recipes window in the shared window, in place of whichever panel was open there, with a "
+                + "tab for it. Unticked, it's a window of its own, to keep beside your packs. Also in its right-click "
+                + "menu. Needs Shared window, under Client UI Override.");
+            ImGui.EndTable();
         }
 
         private void Render(bool retail) {
@@ -269,6 +293,8 @@ namespace DaraletPlayer.Ui {
         }
 
         public override void Dispose() {
+            CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+            settings.Swapped -= StartReplace;
             reader.TakenBy = book => false;
             interceptor.Dispose();
             base.Dispose();
