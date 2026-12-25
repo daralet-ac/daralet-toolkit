@@ -733,7 +733,12 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   (attached, the shared window closed the Recipes window for the very book panel it was opened for, so it leaves a
   window alone while `FloatingWindow.TakingGamePanel`, the interceptor's word that the panel is its own to replace);
   `[game-panels]` says so in log.txt after a second, and `[book]` what was known each time the game's window opens.
-  Read as a book uses the book again and lets it through. It can share the shared window (`recipes`: its settings' Place, or its right-click menu), but starts in a window of its own,
+  Even so the game's window was reported to stay open, so neither window relies on the panel's number (2, from the layout)
+  any more: `BookPanelTaker` starts when a book is used or read and takes whichever game panel opens next for the book's,
+  and a panel not known to be another (`OtherPanels`) opening with a Recipe Book selected counts as one used. What came
+  of the last one shows in the Recipes tab's Settings (Last book) and as `[book-panel]` in log.txt. Read as a book uses
+  the book again and lets it through. It can share the shared window (`recipes`: its settings' Place, or its right-click
+  menu), but starts in a window of its own,
   to keep beside your packs (`SharedWindow.SeparateOnce`, as the Book window). Untested in the game when written.
 - **Window overrides** (`Ui/WindowOverrides.cs`, `Ui/ClientElements.cs`): whether the plugin's Inventory, Quests,
   Social, Map and Character Stats windows stand in for the game's panels, each on or off by itself

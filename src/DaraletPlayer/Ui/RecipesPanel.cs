@@ -24,6 +24,7 @@ namespace DaraletPlayer.Ui {
         private readonly PlayerFeed feed;
         private readonly BookReader reader;
         private readonly GamePanelInterceptor interceptor;
+        private readonly BookPanelTaker taker;
 
         private string search = "";
 
@@ -44,6 +45,8 @@ namespace DaraletPlayer.Ui {
             reader.TakenBy = Takes;
             interceptor = new GamePanelInterceptor("Recipes", BookPanel.GamePanelId, () => reader.Taken, Window,
                 onceDrawn: true);
+            taker = new BookPanelTaker("Recipes", Window);
+            CoreManager.Current.RenderFrame += Core_RenderFrame;
             StartReplace();
             settings.Swapped += StartReplace;
             CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
@@ -93,6 +96,10 @@ namespace DaraletPlayer.Ui {
             Widgets.Tip("Shows the Recipes window in the shared window, in place of whichever panel was open there, with a "
                 + "tab for it. Unticked, it's a window of its own, to keep beside your packs. Also in its right-click "
                 + "menu. Needs Shared window, under Client UI Override.");
+
+            Form.Label("Last book", "What happened the last time a Recipe Book was used, for when one doesn't open this "
+                + "window. Also in log.txt.");
+            Widgets.TextWrapped(taker.Status ?? "None used yet.");
             ImGui.EndTable();
         }
 
@@ -297,6 +304,8 @@ namespace DaraletPlayer.Ui {
             CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
             settings.Swapped -= StartReplace;
             reader.TakenBy = book => false;
+            CoreManager.Current.RenderFrame -= Core_RenderFrame;
+            taker.Dispose();
             interceptor.Dispose();
             base.Dispose();
         }

@@ -24,6 +24,9 @@ namespace DaraletPlayer.Ui {
         /// </summary>
         public Func<BookData, bool> TakenBy { get; set; } = book => false;
 
+        /// <summary>A book was read off the server's message, before the game opens its window for it.</summary>
+        public event Action Opened;
+
         /// <summary>The open book is another window's (TakenBy).</summary>
         public bool Taken { get; private set; }
 
@@ -54,6 +57,7 @@ namespace DaraletPlayer.Ui {
                     PluginCore.LogFile($"[book] 0x{book.BookId:X8} opened: {book.Pages.Count} of {book.MaxPages} pages, "
                         + $"{book.MaxCharsPerPage} letters a page"
                         + (Taken ? ", for the Recipes window" : ""));
+                    Opened?.Invoke();
                     return;
                 }
 

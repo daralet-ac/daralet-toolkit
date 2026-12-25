@@ -26,6 +26,9 @@ namespace DaraletPlayer.Ui {
 
         private int? readAsBookAt;
 
+        /// <summary>The game's panel open last frame (BookPanelTaker.OpenPanel).</summary>
+        private uint? panelWas;
+
         /// <summary>Whether a book used now was asked for as pages (Read as a book).</summary>
         private bool AsPages => readAsBookAt.HasValue && Environment.TickCount - readAsBookAt.Value < ReadAsBookMs;
 
@@ -58,18 +61,24 @@ namespace DaraletPlayer.Ui {
                 var skill = item == null ? 0 : RecipeBooks.SkillOfItem(item.Type);
 
                 if (skill == 0) {
+                    if (item?.Name?.IndexOf("Recipe", StringComparison.OrdinalIgnoreCase) >= 0) {
+                        taker.Say($"{item.Name} used, which isn't known as a Recipe Book (kind {item.Type})");
+                    }
+
                     return;
                 }
 
                 var opens = Options.Replace && !AsPages && feed.Supports(PlayerFeed.KindRecipeBook);
-                PluginCore.LogFile($"[recipes] {item.Name} ({id:X8}) used: " + (opens ? "the Recipes window opened"
+                var why = $"{item.Name} used: " + (opens ? "the Recipes window opened"
                     : AsPages ? "read as a book" : !Options.Replace ? "Recipes is off under Client UI Override, so its pages"
-                    : "this server has no recipes for the plugin, so its pages"));
+                    : "this server has no recipes for the plugin, so its pages");
 
                 if (opens) {
                     PickSkill(skill);
-                    Window.Visible = true;
-                    Window.BringToFront();
+                    taker.Begin(why);
+                }
+                else {
+                    taker.Say(why);
                 }
             }
             catch (Exception ex) {
@@ -87,17 +96,46 @@ namespace DaraletPlayer.Ui {
 
             bookId = book.BookId;
             bookSkill = skill;
-            var asPages = AsPages;
-            readAsBookAt = null;
 
-            if (asPages || !Options.Replace) {
+            if (AsPages || !Options.Replace) {
                 return false;
             }
 
             wantedSkill = skill;
-            Window.Visible = true;
-            Window.BringToFront();
+            taker.Begin($"the {skill} book's pages came");
             return true;
+        }
+
+        /// <summary>
+        /// In case neither message was heard: a game panel opening that isn't one of the others known, with a Recipe Book
+        /// selected (as a double-click leaves it), is that book's.
+        /// </summary>
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                if (CoreManager.Current.CharacterFilter.LoginStatus != 3) {
+                    return;
+                }
+
+                var open = BookPanelTaker.OpenPanel();
+                var opened = open.HasValue && open != panelWas;
+                panelWas = open;
+
+                if (!opened || BookPanelTaker.OtherPanels.Contains(open.Value) || !Options.Replace || AsPages
+                    || !feed.Supports(PlayerFeed.KindRecipeBook)) {
+                    return;
+                }
+
+                var item = CoreManager.Current.WorldFilter[CoreManager.Current.Actions.CurrentSelection];
+                var skill = item == null ? 0 : RecipeBooks.SkillOfItem(item.Type);
+
+                if (skill != 0) {
+                    PickSkill(skill);
+                    taker.Begin($"{item.Name} selected as the game's panel {open} opened");
+                }
+            }
+            catch (Exception ex) {
+                PluginCore.Log(ex);
+            }
         }
 
         private void OpenWantedSkill(RecipesInfo yours) {

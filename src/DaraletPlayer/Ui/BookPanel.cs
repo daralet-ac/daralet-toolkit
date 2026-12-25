@@ -22,6 +22,7 @@ namespace DaraletPlayer.Ui {
 
         private readonly BookReader reader;
         private readonly GamePanelInterceptor interceptor;
+        private readonly BookPanelTaker taker;
 
         /// <summary>The page showing, and the book it's of: the same book opened again opens at the same page.</summary>
         private int page;
@@ -45,7 +46,15 @@ namespace DaraletPlayer.Ui {
             this.reader = reader;
             reader.Wanted = () => Options.Replace;
             interceptor = new GamePanelInterceptor("Book", GamePanelId, WantsGamePanel, Window, onceDrawn: true);
+            taker = new BookPanelTaker("Book", Window);
+            reader.Opened += Reader_Opened;
             CoreManager.Current.RenderFrame += Core_RenderFrame;
+        }
+
+        private void Reader_Opened() {
+            if (reader.Showing != null) {
+                taker.Begin("the book was read");
+            }
         }
 
         /// <summary>
@@ -332,6 +341,8 @@ namespace DaraletPlayer.Ui {
 
         public override void Dispose() {
             CoreManager.Current.RenderFrame -= Core_RenderFrame;
+            reader.Opened -= Reader_Opened;
+            taker.Dispose();
             reader.Dispose();
             interceptor.Dispose();
             base.Dispose();
