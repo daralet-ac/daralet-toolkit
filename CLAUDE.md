@@ -450,7 +450,10 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   stamped item on a corpse can only be taken as often as the quest can be solved, `Player.VerifyQuest`, so of three kill
   task heads one lands) can't work however often it's sent: that item and the others of its name in the queue are left in
   the corpse (`Looter.LeaveQuestItems`). Decal isn't told an item's `Quest`, so this is learned from the refusal; a quest
-  with no limit is looted as usual. The Corpse window shows "Looting..." with Cancel while it works, in every mode
+  with no limit is looted as usual. A move asks to stack only when every item of that kind you carry has the same name
+  (`LootDestination.ShouldMerge`): the game picks the stack by weenie class, but trophies from different creatures share
+  one and can't stack, and the refused merge was sent again and again, leaving the trophy in the corpse (likely this; not
+  confirmed in the game). The Corpse window shows "Looting..." with Cancel while it works, in every mode
   but chat. It starts off; there's no way to tell from a plugin whether VirindiTank's looter is on, so the tab just warns.
   **Loot window** (`SettingsData.LootWindow`, switched under the Config tab's Client UI Override) hides the game's corpse
   and chest window (see above): the Corpse window then

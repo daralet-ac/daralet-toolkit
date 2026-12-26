@@ -46,6 +46,19 @@ namespace DaraletPlayer.Tests {
             StringAssert.StartsWith(LootDestination.WhyNot(true, 120), "the server didn't hand it over");
         }
 
+        [TestMethod]
+        public void StacksOnlyWhenEveryStackOfItsKindHasItsName() {
+            const string pallid = "Flawed Pallid Grievver Tibia";
+            const string virulent = "Virulent Grievver Tibia";
+
+            Assert.IsTrue(LootDestination.ShouldMerge(pallid, new[] { pallid, pallid }));
+            Assert.IsFalse(LootDestination.ShouldMerge(pallid, new[] { virulent }));
+
+            // the game could pick either one
+            Assert.IsFalse(LootDestination.ShouldMerge(pallid, new[] { pallid, virulent }));
+            Assert.IsFalse(LootDestination.ShouldMerge(pallid, new string[0]));
+        }
+
         private static PackRoom Pack(int id, int count, int capacity) {
             return new PackRoom { Id = id, Count = count, Capacity = capacity };
         }

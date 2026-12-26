@@ -264,7 +264,7 @@ namespace DaraletPlayer.Ui {
                 LogCorpse($"0x{item:X8} to side pack 0x{pack:X8}");
             }
 
-            CoreManager.Current.Actions.MoveItem(unchecked((int)item), pack, 0, true);
+            CoreManager.Current.Actions.MoveItem(unchecked((int)item), pack, 0, ShouldMerge(item));
         }
 
         /// <summary>The server refusing a move. Only one is ever in flight, so a refusal is that one's.</summary>

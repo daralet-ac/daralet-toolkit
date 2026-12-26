@@ -39,5 +39,18 @@ namespace DaraletPlayer.Ui {
             var isPack = world[unchecked((int)item)]?.ObjectClass == ObjectClass.Container;
             return LootDestination.Candidates(main, sidePacks, isPack);
         }
+
+        /// <summary>Whether to ask for this item to be stacked with what you carry (LootDestination.ShouldMerge).</summary>
+        private static bool ShouldMerge(uint item) {
+            var world = CoreManager.Current.WorldFilter;
+            var looted = world[unchecked((int)item)];
+
+            if (looted == null) {
+                return false;
+            }
+
+            var carried = world.GetAll().Where(o => o.Type == looted.Type && o.Id != looted.Id && IsCarried(unchecked((uint)o.Id)));
+            return LootDestination.ShouldMerge(looted.Name, carried.Select(o => o.Name));
+        }
     }
 }

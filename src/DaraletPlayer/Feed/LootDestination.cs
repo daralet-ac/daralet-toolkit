@@ -33,6 +33,18 @@ namespace DaraletPlayer.Feed {
             return packs.Where(p => p.HasRoom).Select(p => p.Id).ToList();
         }
 
+        /// <summary>
+        /// Whether to ask the game to stack a looted item. It picks a stack by the kind of item alone, but trophies of one
+        /// kind only stack when they're from the same creature, which their name says (TrophyGrades.HaveSameSource in
+        /// daralet-ACE). The server refuses any other merge, so it's only asked for when every stack it could pick has the
+        /// item's name.
+        /// </summary>
+        /// <param name="carriedOfKind">The names of the items of its kind (weenie class) you carry.</param>
+        public static bool ShouldMerge(string name, IEnumerable<string> carriedOfKind) {
+            var names = carriedOfKind.ToList();
+            return names.Count > 0 && names.All(n => n == name);
+        }
+
         /// <summary>Why an item that was given up on most likely wasn't looted, for the chat line.</summary>
         public static string WhyNot(bool anyRoom, int burdenPercent) {
             if (!anyRoom) {
