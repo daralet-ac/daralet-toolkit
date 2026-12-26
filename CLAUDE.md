@@ -1078,7 +1078,11 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   Weapons, Lockpick, and the retired Axe, Sword, Mace...), and `CharacterFilter.Skills` throws for a number
   `CharFilterSkillType` doesn't name, as Armorsmithing (17) and Weaving (26) are, so the list lacked both: `Ui/ClientSkills.cs`
   asks the filter under it by reflection (`ICharacterStats.get_Skill`, wrapped as Decal wraps it, `[skills]` lines in
-  log.txt; untested in the game when written). The numbers are Decal's `CharacterFilter` (`Attributes[...]`,
+  log.txt). Most of the new trade skills were still reported missing, as any skill Decal gave nothing for was left out, and
+  one it called Unusable is hidden to start (which of the two wasn't confirmed). So every skill in the table is now listed:
+  the trade skills' training and level come from `@playerui recipes` too (`Feed/SkillStanding.cs`, the further trained of
+  the two), any it names that the table lacks are added, and one neither knows is untrained, its value "-". Decal's numbers
+  only show where its training agrees; untested in the game when written. The numbers are Decal's `CharacterFilter` (`Attributes[...]`,
   its `Exp`, `Base` and `Creation`; `Vitals[...]`, a `SkillInfoWrapper` with `XP` and `Base`; `Skills[...]`, with
   `Training`; `EffectiveAttribute` and `EffectiveSkill` for the values shown; a vital's current and maximum are
   `Actions.Vital`'s, since `CharacterFilter.EffectiveVital` gave the unbuffed base (5246 where the game showed

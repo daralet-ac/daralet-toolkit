@@ -105,32 +105,55 @@ namespace DaraletPlayer.Ui {
                 [TrainingType.Unusable] = new List<StatRow>(),
             };
 
-            foreach (var type in SkillTypes()) {
-                // null for a skill the character's description didn't have
-                var info = ClientSkills.Get(character, (int)type);
+            // the server's word on your trade skills, for those Decal can't say (or gets wrong)
+            if (feed.Supports(PlayerFeed.KindRecipes)) {
+                feed.Refresh(PlayerFeed.KindRecipes, RecipesPanel.RefreshInterval);
+            }
 
-                if (info == null || !groups.TryGetValue(info.Training, out var group)) {
+            var trades = feed.Recipes?.Skills;
+            var types = SkillTypes(out var retail);
+
+            foreach (var type in types.Union((trades ?? new List<RecipeSkillInfo>()).Select(t => (CharFilterSkillType)t.Skill))) {
+                var info = ClientSkills.Get(character, (int)type);
+                var trade = feed.Recipes?.Skill((int)type);
+
+                // from Decal's own list, a retired skill the character's description didn't have
+                if (retail && info == null && trade == null) {
                     continue;
                 }
 
+                var decal = (int?)info?.Training;
+                var standing = SkillStanding.Of(decal, trade?.Training);
+                var known = SkillStanding.DecalKnows(decal, standing);
+                // TrainingType has SkillStanding's numbers
+                var training = (TrainingType)standing;
+                ClientSkills.Note((int)type, decal, trade?.Training);
+
                 var stype = (uint)type;
-                var raised = info.Training == TrainingType.Specialized || info.Training == TrainingType.Trained;
-                var icon = SkillBase(type)?.IconId ?? 0;
-                group.Add(new StatRow {
+                var raised = standing >= SkillStanding.Trained;
+                var skill = SkillBase(type);
+                var icon = skill?.IconId ?? 0;
+                var name = !string.IsNullOrEmpty(skill?.Name) ? skill.Name : trade?.Name ?? info?.Name ?? $"Skill {(int)type}";
+                var value = known ? ClientSkills.Effective(character, (int)type, info) : trade?.Level ?? 0;
+                var valued = standing != SkillStanding.Unusable && (known || trade != null);
+
+                groups[training].Add(new StatRow {
                     Key = $"s{(int)type}",
-                    Name = SkillName(type, info),
+                    Name = name,
                     Icon = icon == 0 ? null : new IconLayers(0, icon < 0x01000000 ? icon | 0x06000000 : icon, 0),
-                    Value = ClientSkills.Effective(character, (int)type, info),
-                    Base = info.Base,
-                    ValueText = info.Training == TrainingType.Unusable ? "-" : null,
-                    Spent = (long)(uint)info.XP,
-                    Table = info.Training == TrainingType.Specialized ? ClientTraining.SpecializedSkills
-                        : info.Training == TrainingType.Trained ? ClientTraining.TrainedSkills : null,
-                    Raise = raised ? xp => ClientTraining.RaiseSkill(stype, xp) : (Func<long, bool>)null,
+                    Value = value,
+                    Base = known ? info.Base : value,
+                    ValueText = valued ? null : "-",
+                    Spent = known ? (long)(uint)info.XP : 0,
+                    // without Decal the XP spent isn't known, so nor is what a raise costs
+                    Table = !known ? null : training == TrainingType.Specialized ? ClientTraining.SpecializedSkills
+                        : training == TrainingType.Trained ? ClientTraining.TrainedSkills : null,
+                    Raise = raised && known ? xp => ClientTraining.RaiseSkill(stype, xp) : (Func<long, bool>)null,
                     Untrained = !raised,
                     Skill = type,
-                    TrainCost = SkillBase(type)?.TrainedCost ?? 0,
-                    Tip = SkillTip(type, info),
+                    TrainCost = skill?.TrainedCost ?? 0,
+                    Tip = $"{name}: {training}{(known ? $", base {info.Base}" : "")}."
+                        + (string.IsNullOrEmpty(skill?.Description) ? "" : "\n\n" + skill.Description),
                 });
             }
 
@@ -240,9 +263,11 @@ namespace DaraletPlayer.Ui {
 
         /// <summary>
         /// Daralet's skills: those in the client's portal dat skill table, which leaves out the retired and unused ones
-        /// (Axe, Sword, Mace...) that Decal's list still has. Decal's whole list when the table can't be read.
+        /// (Axe, Sword, Mace...) that Decal's list still has. Decal's whole list (retail) when the table can't be read.
+        /// Daralet's own (Armorsmithing, Weaving) have no name in Decal's list: only the number's used. Names are the
+        /// table's too (Physical Defense, Martial Weapons...), as the game's panel shows; Decal's are retail's.
         /// </summary>
-        private static IEnumerable<CharFilterSkillType> SkillTypes() {
+        private static List<CharFilterSkillType> SkillTypes(out bool retail) {
             Dictionary<uint, ACE.DatLoader.Entity.SkillBase> table = null;
 
             try {
@@ -252,33 +277,9 @@ namespace DaraletPlayer.Ui {
                 // UtilityBelt without its portal dat: Decal's list below
             }
 
-            if (table == null || table.Count == 0) {
-                foreach (CharFilterSkillType type in Enum.GetValues(typeof(CharFilterSkillType))) {
-                    yield return type;
-                }
-
-                yield break;
-            }
-
-            foreach (var id in table.Keys) {
-                // Daralet's own (Armorsmithing, Weaving) have no name in Decal's list: only the number's used
-                yield return (CharFilterSkillType)(int)id;
-            }
-        }
-
-        /// <summary>
-        /// A skill's name as Daralet has it (Physical Defense, Martial Weapons, Thievery...): the client's portal dat skill
-        /// table's, which the game's own panel shows. Decal's names are retail's (Melee Defense, Heavy Weapons, Lockpick).
-        /// </summary>
-        private static string SkillName(CharFilterSkillType type, SkillInfoWrapper info) {
-            var name = SkillBase(type)?.Name;
-            return string.IsNullOrEmpty(name) ? info.Name : name;
-        }
-
-        private static string SkillTip(CharFilterSkillType type, SkillInfoWrapper info) {
-            var description = SkillBase(type)?.Description;
-            return $"{SkillName(type, info)}: {info.Training}, base {info.Base}."
-                + (string.IsNullOrEmpty(description) ? "" : "\n\n" + description);
+            retail = table == null || table.Count == 0;
+            return retail ? Enum.GetValues(typeof(CharFilterSkillType)).Cast<CharFilterSkillType>().ToList()
+                : table.Keys.Select(id => (CharFilterSkillType)(int)id).ToList();
         }
 
         private static ACE.DatLoader.Entity.SkillBase SkillBase(CharFilterSkillType type) {

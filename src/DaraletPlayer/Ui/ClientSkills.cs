@@ -17,11 +17,14 @@ namespace DaraletPlayer.Ui {
         /// <summary>Numbers that gave an error, not asked for again until the plugin next starts.</summary>
         private static readonly HashSet<int> failed = new HashSet<int>();
 
+        /// <summary>Skills whose lack in Decal has been logged.</summary>
+        private static readonly HashSet<int> noted = new HashSet<int>();
+
         private static ConstructorInfo wrap;
         private static MethodInfo getSkill;
         private static Type skillId;
 
-        /// <summary>A skill, or null for one your character's description didn't have.</summary>
+        /// <summary>A skill, or null for one Decal hasn't got.</summary>
         public static SkillInfoWrapper Get(CharacterFilter character, int skill) {
             if (failed.Contains(skill)) {
                 return null;
@@ -39,6 +42,14 @@ namespace DaraletPlayer.Ui {
                 }
 
                 return null;
+            }
+        }
+
+        /// <summary>Logs, once a skill, one Decal has nothing (or only Unusable) for, and what the server says of it.</summary>
+        public static void Note(int skill, int? decal, string server) {
+            if ((decal ?? 0) == 0 && noted.Add(skill)) {
+                PluginCore.LogFile($"[skills] {skill}: Decal says {(decal == null ? "nothing" : "unusable")}, the server "
+                    + (server ?? "nothing"));
             }
         }
 
