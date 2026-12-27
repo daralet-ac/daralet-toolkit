@@ -6,7 +6,8 @@ namespace DaraletPlayer.Feed {
     /// What a vendor charges and pays, by daralet-ACE's own sums (Vendor.GetSellCost and GetBuyCost): you pay
     /// max(1, ceil(SellPrice × value − 0.1)) for each one bought, and are paid max(1, floor(BuyPrice × value + 0.1)) for
     /// each item sold, value being the item's whole Value (a stack's, for a stack). Promissory notes go at 1.15 and 1
-    /// (1 and 1 at a vendor with another currency, which this doesn't know). Decal's Vendor.SellRate and BuyRate are the
+    /// (at a vendor paid in something else the server charges 1 for them, but
+    /// sends a value 1.15 times too low, so this sum comes out right there too). Decal's Vendor.SellRate and BuyRate are the
     /// vendor's SellPrice and BuyPrice. And the kinds of items its Items tab sorts them into, by ItemType bit.
     /// </summary>
     public static class VendorPrices {

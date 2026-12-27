@@ -44,6 +44,7 @@ namespace DaraletPlayer.Ui {
 
                 // UtilityBelt's own font at its own size is there already
                 if (string.IsNullOrEmpty(family) && current != null && current.Size == size) {
+                    PunctuationGlyphs.Add(current.Font);
                     return current.Font;
                 }
 
@@ -51,7 +52,13 @@ namespace DaraletPlayer.Ui {
 
                 if (made.TryGetValue(key, out var instance)) {
                     var font = instance.Font;
-                    return font.NativePtr != null && font.ContainerAtlas.NativePtr != null ? font : (ImFontPtr?)null;
+
+                    if (font.NativePtr == null || font.ContainerAtlas.NativePtr == null) {
+                        return null;
+                    }
+
+                    PunctuationGlyphs.Add(font);
+                    return font;
                 }
 
                 if (!failed.Contains(key)) {

@@ -99,17 +99,17 @@ namespace DaraletPlayer.Ui {
 
             if (picked == null) {
                 GamePanelArt.Centred("Pick an item to see what it costs.", width, Colors.Detail);
-                GamePanelArt.Centred($"You have {VendorPrices.Pyreals(Coins)}", width, Colors.Detail);
+                GamePanelArt.Centred($"You have {Currency.Text(Have)}", width, Colors.Detail);
             }
             else {
                 var cost = VendorPrices.BuyCost(picked.Value, picked.Category, vendor?.SellRate ?? 1);
                 var many = Math.Max(1, amount);
                 var price = picked.Stacks && many > 1
-                    ? $"{many} cost {VendorPrices.Pyreals(cost * many)}"
-                    : $"costs {VendorPrices.Pyreals(cost)}";
+                    ? $"{many} cost {Currency.Text(cost * many)}"
+                    : $"costs {Currency.Text(cost)}";
                 BoldCentred(PickedName(picked), width);
-                GamePanelArt.Centred($"{price} (you have {VendorPrices.Pyreals(Coins)})", width,
-                    cost * many > Coins ? Colors.Danger : Colors.Detail);
+                GamePanelArt.Centred($"{price} (you have {Currency.Short(Have)})", width,
+                    cost * many > Have ? Colors.Danger : Colors.Detail);
             }
 
             ImGui.EndGroup();
@@ -163,8 +163,9 @@ namespace DaraletPlayer.Ui {
         /// <summary>The items, in rows or one row (Cells), each a slot to pick, buy on a double-click, or right-click.</summary>
         private void RenderItemSlots(List<VendorStockItem> items, int stockCount, int selection, bool oneRow) {
             if (items.Count == 0) {
-                Widgets.TextDisabled(stockCount == 0 ? "Waiting for the vendor's items..."
-                    : "The vendor has nothing of this kind.");
+                Widgets.TextDisabled(stockCount > 0 ? "The vendor has nothing of this kind."
+                    : Message?.ItemCount == 0 ? "The vendor has nothing for sale."
+                    : "Waiting for the vendor's items...");
                 return;
             }
 

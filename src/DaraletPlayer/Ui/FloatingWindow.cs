@@ -699,6 +699,7 @@ namespace DaraletPlayer.Ui {
                 // before anything moves it this frame: a window that grows left or up keeps that corner put
                 FollowGrowth();
 
+                PunctuationGlyphs.Add(ImGui.GetFont());
                 ImGui.SetWindowFontScale(FontScale);
                 Widgets.TextScale = settings.Data.ClampedTextScale * (textScale?.Invoke() ?? 1);
                 DrawBackgroundRoundHole();

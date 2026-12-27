@@ -64,6 +64,9 @@ dotnet test tests/DaraletPlayer.Tests/DaraletPlayer.Tests.csproj
   logging in as `Action<string>` instead of calling `PluginCore.Log`.
 - **`ImGui.GetColorU32` crashes before an ImGui context exists**, so colours in static fields are packed by hand
   (`(a << 24) | (b << 16) | (g << 8) | r`).
+- **ImGui's fonts have only Latin-1 letters**, and draw anything else as a "?": the curly apostrophes, quotes and dashes in
+  the server's texts did. `PunctuationGlyphs` points each at the plain letter nearest it in the font itself
+  (`AddRemapChar`), checked every time a window draws, as UtilityBelt rebuilding its fonts undoes it.
 - **Modal dialogs opened from a right-click menu** must be opened (`OpenPopup`) at the window level on the next frame, not
   inside the menu: popups are found by ID stack. See `PlayerActions.RenderDialog` / `CommandConfirm` in Daralet Admin.
 - **A hot reload must leave the old copy inert.** The loader shuts the running plugin down and starts the new build in the
@@ -1354,6 +1357,11 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   two frames later (`PressAll`, `StepPressAll`), logging the page's slots and the list's count. Each click logs both lists'
   counts, and each change of a list as the plugin reads it (`[vendor] buy list as read`); an entry the plugin can't name
   shows a "?". `[vendor]` lines in log.txt. Untested in the game when written.
+  A vendor paid in an item (Gelidite Relics, venom sacs) says so only in the server's own message (0x0062,
+  `Feed/VendorMessage.cs`): the item's class id and plural name (`VendorCurrency`), and how many items it lists, so an
+  empty shop can say so (`VendorPanel.Currency.cs`). What you have is counted in your packs (`HotbarItems.CountOf`), not
+  taken from the message: after a purchase its count has what was just spent added back on. Selling pays pyreals at every
+  vendor. Untested in the game when written.
   **Creature Appraisal** (`Ui/CreatureAppraisalPanel.cs`, `Ui/ClientExamine.cs`, `Feed/CreatureAppraisal.cs`,
   `Feed/CreatureSheet.cs`, `Feed/CreatureStats.cs`, `Feed/CreatureTypes.cs`; key `creature-appraisal`, its settings under
   Client UI Override's Game panels): the game's examination panel for a creature, NPC or player. That panel is the

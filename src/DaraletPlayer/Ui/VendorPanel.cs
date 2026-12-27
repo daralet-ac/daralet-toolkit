@@ -14,7 +14,8 @@ namespace DaraletPlayer.Ui {
     /// List, and Buy or Sell the picked one or All). The lists are the game's own and every button is the game's
     /// (ClientVendor), on the item picked here, which is the game's selection, so the game's window, Decal and other
     /// plugins see the same lists. Items let go over the window go on the sell list. Prices are the server's sums
-    /// (VendorPrices) with Decal's Vendor.SellRate and BuyRate; your pyreals are CoinValue (PropertyInt 20, PrivateInts).
+    /// (VendorPrices) with Decal's Vendor.SellRate and BuyRate, in what the vendor is paid in (VendorPanel.Currency.cs); your
+    /// pyreals are CoinValue (PropertyInt 20, PrivateInts).
     /// The game's window can't be hidden (gmVendorUI::OnVisibilityChanged closes the vendor when it goes), so Replace moves
     /// ENVP, the panel it's in, off the screen while a vendor is open (VendorPanel.Hide.cs).
     /// </summary>
@@ -53,6 +54,7 @@ namespace DaraletPlayer.Ui {
             Window.CtrlResize = true;
             CoreManager.Current.RenderFrame += Core_RenderFrame;
             CoreManager.Current.WorldFilter.ApproachVendor += World_ApproachVendor;
+            CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
         }
 
         protected override string ReplaceTip => "Shows the plugin's Vendor window in place of the game's while a vendor is "
@@ -344,6 +346,7 @@ namespace DaraletPlayer.Ui {
         public override void Dispose() {
             CoreManager.Current.RenderFrame -= Core_RenderFrame;
             CoreManager.Current.WorldFilter.ApproachVendor -= World_ApproachVendor;
+            CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
 
             try {
                 PutBack();

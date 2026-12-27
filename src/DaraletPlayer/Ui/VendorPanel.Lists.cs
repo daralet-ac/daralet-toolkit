@@ -82,6 +82,9 @@ namespace DaraletPlayer.Ui {
             var total = entries.Sum(e => Worth(VendorStockItem.Of(e.Id), e.Amount, vendor, selling));
             var left = LeftWidth();
             var word = selling ? "Sell" : "Buy";
+            // every vendor pays in pyreals, whatever it's paid in
+            var currency = selling ? VendorCurrency.Pyreals : Currency;
+            var have = selling ? Coins : Have;
 
             ImGui.BeginGroup();
 
@@ -101,9 +104,9 @@ namespace DaraletPlayer.Ui {
             var textWidth = left - ImGui.GetItemRectSize().X - ImGui.GetStyle().ItemSpacing.X;
             ImGui.BeginGroup();
             var line = $"{(selling ? "Selling" : "Buying")} {Words.Count(count, "item")} worth "
-                + VendorPrices.Pyreals(total);
-            GamePanelArt.LeftRight("", line, textWidth, !selling && total > Coins ? Colors.Danger : Colors.Text);
-            GamePanelArt.LeftRight("", $"You have {VendorPrices.Pyreals(Coins)}", textWidth, Colors.Text);
+                + currency.Text(total);
+            GamePanelArt.LeftRight("", line, textWidth, !selling && total > have ? Colors.Danger : Colors.Text);
+            GamePanelArt.LeftRight("", $"You have {currency.Text(have)}", textWidth, Colors.Text);
             ImGui.EndGroup();
 
             HoldOneRow();

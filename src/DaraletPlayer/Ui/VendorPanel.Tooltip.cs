@@ -61,8 +61,8 @@ namespace DaraletPlayer.Ui {
             ItemTooltip.Show(lines, rule: rule);
         }
 
-        /// <summary>"Costs 1,234p", "3 cost 3,702p", "The vendor pays 120p": the server's sums, as the lists add them up.</summary>
-        private static string PriceLine(VendorStockItem item, int count, SlotKind kind) {
+        /// <summary>"Costs 1,234p", "3 cost 30 Gelidite Relics", "The vendor pays 120p": the server's sums, as the lists add them up.</summary>
+        private string PriceLine(VendorStockItem item, int count, SlotKind kind) {
             var vendor = CoreManager.Current.WorldFilter.OpenVendor;
             var many = System.Math.Max(1, count);
             var worth = Worth(item, many, vendor, kind == SlotKind.Selling);
@@ -71,7 +71,7 @@ namespace DaraletPlayer.Ui {
                 return $"The vendor pays {VendorPrices.Pyreals(worth)}";
             }
 
-            return many > 1 ? $"{many} cost {VendorPrices.Pyreals(worth)}" : $"Costs {VendorPrices.Pyreals(worth)}";
+            return many > 1 ? $"{many} cost {Currency.Text(worth)}" : $"Costs {Currency.Text(worth)}";
         }
     }
 }
