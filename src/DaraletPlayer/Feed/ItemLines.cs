@@ -9,6 +9,9 @@ namespace DaraletPlayer.Feed {
     /// in the bank, the Looter, the Corpse window and market search all draw these, so the layout is changed in one place.
     /// </summary>
     public static class ItemLines {
+        /// <summary>Starts the line of an item's mana: the most it can hold, which is all the description has.</summary>
+        private const string ManaLabel = "Mana: ";
+
         /// <summary>
         /// An item from a corpse, your packs or your bank: the listing's stats and its own value, burden, stack and salvage.
         /// </summary>
@@ -435,7 +438,7 @@ namespace DaraletPlayer.Feed {
                 section.Add(new ItemLine($"Arcane lore: {l.Difficulty}", ItemLineStyle.Text));
             }
             if (l.Mana.HasValue) {
-                section.Add(new ItemLine($"Mana: {l.Mana:N0}", ItemLineStyle.Text));
+                section.Add(new ItemLine($"{ManaLabel}{l.Mana:N0}", ItemLineStyle.Text));
             }
 
             Add(section, ManaRateText(l.ManaRate), ItemLineStyle.Text);
@@ -445,6 +448,22 @@ namespace DaraletPlayer.Feed {
             }
 
             Section(lines, "Magic", section);
+        }
+
+        /// <summary>
+        /// Makes an item's mana line say what it holds, "Mana: 3,200 / 10,000", or, until that's known (null), only its
+        /// capacity: "Mana: 10,000" reads as a full one. False when it has no mana line.
+        /// </summary>
+        public static bool ShowStoredMana(List<ItemLine> lines, int? stored) {
+            var line = lines.FirstOrDefault(l => l.Text.StartsWith(ManaLabel, StringComparison.Ordinal));
+
+            if (line == null) {
+                return false;
+            }
+
+            var capacity = line.Text.Substring(ManaLabel.Length);
+            line.Text = stored.HasValue ? $"{ManaLabel}{stored:N0} / {capacity}" : $"Mana capacity: {capacity}";
+            return true;
         }
 
         /// <summary>

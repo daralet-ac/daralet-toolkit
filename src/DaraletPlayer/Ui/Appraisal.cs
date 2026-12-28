@@ -37,6 +37,7 @@ namespace DaraletPlayer.Ui {
             feed = playerFeed;
             settings = playerSettings;
             icons = itemIcons;
+            ItemUse.Start();
             windows.Add(new AppraisalWindow(feed, settings, icons, "appraisal", "Appraisal", FirstPosition));
         }
 
@@ -55,6 +56,7 @@ namespace DaraletPlayer.Ui {
             }
 
             windows.Clear();
+            ItemUse.Stop();
 
             // statics outlive a hot reload (the old assembly is never unloaded), so anything left here would keep
             // the stopped copy's feed, settings and icons in memory for the rest of the game

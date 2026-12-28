@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Decal.Adapter;
@@ -21,6 +22,54 @@ namespace DaraletPlayer.Ui {
         /// and one the server never answers isn't asked about again and again.
         /// </summary>
         private static readonly HashSet<int> asked = new HashSet<int>();
+
+        /// <summary>The mana each item holds; null while the plugin isn't running.</summary>
+        private static StoredMana storedMana;
+
+        /// <summary>Starts listening for the mana items hold (Appraisal.Start).</summary>
+        public static void Start() {
+            storedMana = new StoredMana();
+            CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+        }
+
+        public static void Stop() {
+            CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+            storedMana = null;
+        }
+
+        private static void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
+            try {
+                switch (unchecked((uint)e.Message.Type)) {
+                    case StoredMana.CreateObject:
+                    case StoredMana.UpdateObject:
+                    case StoredMana.PublicUpdateInt:
+                    case CooldownMessages.GameEvent:
+                        storedMana?.Hear(e.Message.RawData);
+                        break;
+                }
+            }
+            catch (Exception ex) {
+                PluginCore.LogFile("[mana] " + ex);
+            }
+        }
+
+        /// <summary>
+        /// Has a mana stone's or charge's mana line say what it holds, asking for its appraisal when that isn't known; any
+        /// other item's lines are left alone, unless gear is asked for. Safe to call every frame.
+        /// </summary>
+        /// <param name="gear">Any item's with mana, asked for every few seconds: the Appraisal window, not the tooltips.</param>
+        public static void ShowStoredMana(List<ItemLine> lines, uint guid, bool gear = false) {
+            var item = CoreManager.Current.WorldFilter[unchecked((int)guid)];
+
+            if (storedMana == null || item == null || !(gear || item.ObjectClass == ObjectClass.ManaStone)) {
+                return;
+            }
+
+            if (ItemLines.ShowStoredMana(lines, storedMana.Of(guid))
+                && storedMana.ShouldAsk(guid, DateTime.UtcNow, gear ? StoredMana.Refresh : (TimeSpan?)null)) {
+                CoreManager.Current.Actions.RequestId(item.Id);
+            }
+        }
 
         /// <summary>Whether the item gets a Use and Description: it isn't worn or wielded, or it's a trinket.</summary>
         public static bool Shows(WorldObject item) {
@@ -127,8 +176,9 @@ namespace DaraletPlayer.Ui {
             return lines;
         }
 
-        /// <summary>The lines with the item's Use and Description after them.</summary>
+        /// <summary>The lines with the item's Use and Description after them, and what a mana stone holds.</summary>
         public static List<ItemLine> With(List<ItemLine> lines, uint guid) {
+            ShowStoredMana(lines, guid);
             lines.AddRange(Lines(guid));
             return lines;
         }

@@ -1870,7 +1870,13 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   only appraisals it started itself. So with **Item Appraisal** (`SettingsData.AppraiseInPlugin`, on by default, in Client UI Override's
   Other row; Plugin appraisal on the main window's top line until November 2026) the plugin's Appraisal window shows it: the icon a size up with the loot rule's mark, the name, kind
   and tier, what your loot rules make of it, and `ItemLines` with a bar for each roll's quality. A corpse item uses the
-  corpse's description; a carried or banked one is described on request. An item you can't wear or wield, or a trinket
+  corpse's description; a carried or banked one is described on request. A **mana stone's or
+  charge's mana** in the description is only its capacity (`ItemMaxMana`), which showed every stone as full: what it
+  holds comes from the appraisal message itself (`Feed/StoredMana.cs`, `ItemUse.ShowStoredMana`), since an emptied
+  stone's leaves `ItemCurMana` out and Decal likely keeps the old number, and is asked for again when the stone's glow
+  changes (UiEffects, `0x02CE`), which the server sends on filling and emptying. The
+  Appraisal window shows gear's the same way, asked for again every 5 seconds while it's open (gear drains while worn, and
+  nothing tells the client); the tooltips still show gear's maximum alone. Untested in the game when written. An item you can't wear or wield, or a trinket
   or sigil, also shows its Use text and long description, here and in the bank's and the Looter's tooltips
   (`Ui/ItemUse.cs`: `StringValueKey.UsageInstructions`, `FullDescription`). The server's description doesn't carry them:
   they reach Decal only with an appraisal, so the first look asks for one (`Actions.RequestId`, once an item, unless

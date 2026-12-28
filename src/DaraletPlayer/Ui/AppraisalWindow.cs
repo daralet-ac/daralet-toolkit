@@ -126,6 +126,7 @@ namespace DaraletPlayer.Ui {
 
                 ImGui.Separator();
                 var lines = ItemLines.Build(item);
+                ItemUse.ShowStoredMana(lines, guid, gear: true);
                 var named = lines.Where(l => l.Style != ItemLineStyle.Heading).Select(l => l.Text).ToList();
                 lines.AddRange(ItemUse.AppraisalLines(guid, named, out var properties, item.Use));
                 RenderLines(lines, wrap, properties);

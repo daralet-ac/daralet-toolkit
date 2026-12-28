@@ -71,6 +71,20 @@ namespace DaraletPlayer.Tests {
         }
 
         [TestMethod]
+        public void AManaStoneShowsWhatItHolds() {
+            List<string> Stone(int? stored) {
+                var lines = ItemLines.Build(new MarketListing { ItemName = "Titan Mana Stone", Mana = 10000 });
+                ItemLines.ShowStoredMana(lines, stored);
+                return Texts(lines);
+            }
+
+            CollectionAssert.Contains(Stone(3200), "Mana: 3,200 / 10,000");
+            CollectionAssert.Contains(Stone(0), "Mana: 0 / 10,000");
+            CollectionAssert.Contains(Stone(null), "Mana capacity: 10,000", "not known yet: not taken for a full one");
+            Assert.IsFalse(ItemLines.ShowStoredMana(ItemLines.Build(new MarketListing { ItemName = "Rock" }), 5), "no mana");
+        }
+
+        [TestMethod]
         public void SocketsShowWhatsInEach() {
             var texts = Texts(ItemLines.Build(new MarketListing {
                 ItemName = "Sword", Workmanship = 5, Sockets = 2, SocketJewels = new List<string> { "Black Garnet (5)", "" },
