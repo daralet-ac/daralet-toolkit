@@ -356,6 +356,14 @@ namespace DaraletPlayer.Feed {
         }
 
         /// <summary>
+        /// Asks the server to describe an item afresh, showing what it said before until the answer comes: some changes
+        /// (a treatment wearing off) aren't sent to the client at all.
+        /// </summary>
+        public void DescribeAgain(uint guid) {
+            describes.Ask(guid, DateTime.UtcNow);
+        }
+
+        /// <summary>
         /// Asks the server to keep one of your items for a link in chat (@playerui shareitem); the answer comes as ItemShared.
         /// False when the server can't, or one is still on its way.
         /// </summary>

@@ -93,6 +93,16 @@ namespace DaraletPlayer.Ui {
             CoreManager.Current.Actions.RequestId(item.Id);
         }
 
+        /// <summary>Asks for the item's appraisal even if Decal has one, as its texts can have changed since.</summary>
+        public static void RequestAgain(uint guid) {
+            var item = CoreManager.Current.WorldFilter[unchecked((int)guid)];
+
+            if (item != null) {
+                asked.Add(item.Id);
+                CoreManager.Current.Actions.RequestId(item.Id);
+            }
+        }
+
         /// <summary>
         /// The item's Use and Description as tooltip lines, each its own section; nothing for an item that has neither or
         /// doesn't get them. Asks for the appraisal the first time.

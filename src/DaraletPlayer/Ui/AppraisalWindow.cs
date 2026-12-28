@@ -93,14 +93,14 @@ namespace DaraletPlayer.Ui {
             window.BringToFront();
 
             if (described == null) {
-                feed.Describe(item);
+                feed.DescribeAgain(item);
             }
 
             foreach (var worn in Equipped()) {
                 feed.Describe(worn);
             }
 
-            ItemUse.Request(item, gear: true);
+            ItemUse.RequestAgain(item);
         }
 
         public void Dispose() {

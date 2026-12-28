@@ -364,6 +364,12 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   details. A description is kept until the server sends the object again (CreateObject, `0xF745`) or changes it as a
   whole (UpdateObject, `0xF7DB`), then forgotten and asked for afresh (`PlayerFeed.ForgetDescription`): the salvage
   refinery remakes a bag a tier up under the same id, which showed as the old bag until the plugin restarted.
+  A change the server sends nothing for stays unseen: an Insulated Armor Lining (Frigid Resistance) did, as its recipe
+  never marked the armor modified (`RecipeManager.TryMutate`), and timed treatments wear off silently. So the Appraisal
+  window asks for the description and the appraisal again each time it's opened on an item (`PlayerFeed.DescribeAgain`,
+  `ItemUse.RequestAgain`). The Properties line is the Market API's list completed by `PlayerUiProperties` in daralet-ACE
+  (jewels' ratings, armor imbues' numerals, slayers, attuning): a new appraisal property needs adding there, or in
+  `PlayerUiCraftedLines`. Untested in the game when written.
   Tiers show as T0-T7 everywhere, the way the Search tab's filter has them.
   Speed is the weapon's WeaponTime (`MarketListing.WeaponTime`) with attacks a second after it, as "atk/s": 60 / WeaponTime,
   so 60 is one a second (`WeaponSpeed.GetSecondsPerHit` in daralet-ACE, at 100 Quickness). The Market API's Dps uses
