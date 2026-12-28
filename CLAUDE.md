@@ -213,7 +213,9 @@ There's no custom network message: the client and Decal don't know new opcodes. 
 Virindi Chat System posts its own copy of any line with coordinates in it ("Hebian-to (39.0S, 83.0E)", a fellow's
 location), and `e.Eat` doesn't stop that copy. That's why the JSON goes out in base64. Before it did, replies showed in
 chat, sometimes cut short and starting mid-reply (`lse,"members":...`), which was first taken for the client splitting
-long lines. `DAP1` lines (plain JSON) are still read from older servers, and a piece of one that reaches chat is hidden and
+long lines. Base64 reads as coordinates by chance too: two lines of a recipe book, with `2s0W` and `0N3W` in them, showed in
+chat (December 2026), so the server ends a line early rather than send any (`AdminUiProtocol.SplitBase64`), and chunks
+aren't all the same length. `DAP1` lines (plain JSON) are still read from older servers, and a piece of one that reaches chat is hidden and
 logged once to `log.txt` (`ReplyAssembler.LooksLikeReplyPiece`).
 
 Server side, in daralet-ACE: `@playerui` is a Player-level command (`apps/server/Commands/PlayerCommands/PlayerUi.cs`, with
