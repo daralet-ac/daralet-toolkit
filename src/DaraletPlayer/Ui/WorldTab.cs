@@ -13,7 +13,7 @@ namespace DaraletPlayer.Ui {
     /// The World tab: a map of Dereth with the places from locations.xml, you, and your fellows. Point the destination arrow
     /// at a place, a spot or a fellow from the map's right-click menu or the search.
     /// </summary>
-    /// <remarks>The arrow window is in <c>WorldTab.Arrow.cs</c>.</remarks>
+    /// <remarks>The arrow window is in <c>WorldTab.Arrow.cs</c>, the map's season in <c>WorldTab.Season.cs</c>.</remarks>
     internal partial class WorldTab : IDisposable {
         private static readonly TimeSpan FellowshipRefresh = TimeSpan.FromSeconds(1);
         private const int SearchResults = 12;
@@ -55,9 +55,8 @@ namespace DaraletPlayer.Ui {
             map = new MapView(mapImage);
             windowMap = new MapView(mapImage);
 
-            var files = new[] { Locations.FileName, MapView.ImageFileName };
+            var files = new[] { Locations.FileName }.Concat(MapSeasonInfo.All.Select(s => s.FileName));
             worldData = new WorldData(DataFolder.For("world-data"), files, BuiltInWorldFile, CheckWorldFile);
-            MapImage.DownloadedImage = worldData.PathFor(MapView.ImageFileName);
             LoadLocations();
             worldDataVersion = worldData.Version;
 
@@ -109,6 +108,7 @@ namespace DaraletPlayer.Ui {
                 }
 
                 ApplyWorldData();
+                ApplySeason();
                 mapImage.Step();
             }
             catch (Exception ex) {
@@ -139,7 +139,7 @@ namespace DaraletPlayer.Ui {
                 return Locations.Check(bytes);
             }
 
-            return name == MapView.ImageFileName ? WorldData.CheckSquarePng(bytes) : null;
+            return MapSeasonInfo.All.Any(s => s.FileName == name) ? WorldData.CheckSquarePng(bytes) : null;
         }
 
         /// <summary>Loads whatever a world data check changed, on the game's thread.</summary>
@@ -151,8 +151,9 @@ namespace DaraletPlayer.Ui {
             }
 
             worldDataVersion = version;
-            MapImage.DownloadedImage = worldData.PathFor(MapView.ImageFileName);
-            mapImage.Reload();
+
+            // loaded again from the new files by ApplySeason
+            shownSeason = null;
 
             LoadLocations();
             highlight = null;
@@ -467,8 +468,8 @@ namespace DaraletPlayer.Ui {
         /// 2026): six sections side by side before, each window's controls five lines.
         /// </summary>
         private void RenderSettings() {
-            if (!Form.SettingsHeader("world-settings", "The names' size, the map window, the arrow window, the dungeon "
-                + "window and the radar, and checking for new map data.")) {
+            if (!Form.SettingsHeader("world-settings", "The map's season, the names' size, the map window, the arrow "
+                + "window, the dungeon window and the radar, and checking for new map data.")) {
                 return;
             }
 
@@ -476,6 +477,7 @@ namespace DaraletPlayer.Ui {
             Form.Section("Map and its windows");
 
             if (Form.BeginForm("world-settings-rows")) {
+                RenderSeasonRow();
                 RenderMapRow();
                 Form.Label("Map", MapWindowTip);
                 mapWindow.RenderCompactControls(MapWindowTip);

@@ -148,6 +148,10 @@ on the other end.
   connection the plugin uses the ones it came with. To use your own copy of the map image instead, put a square
   `dereth-map.png` next to `DaraletToolkit.dll`. It has to keep the original's layout. To use your own places, do the same
   with a GoArrow-style `locations.xml`. Files next to the dll always win over downloaded ones.
+- **The map's season:** the map changes with the game's season: spring and summer, autumn, winter onset and thaw, and
+  full winter. It goes by the `client_portal.dat` you're playing with; to keep one season instead, pick it under
+  **Season** in the World tab's Settings. Every map but spring and summer's is downloaded, so the usual one shows until
+  then.
 
 - **Chat:** the chat windows start off: turn them on in the Chat tab. With **Chat** ticked under Client UI Override,
   the game's own chat windows are hidden and Enter types in the plugin's; untick it, or turn the plugin off, and the
@@ -226,12 +230,21 @@ Both Daralet plugins (this one and Daralet Admin) download the map image and `lo
 [`world-data` release](https://github.com/daralet-ac/daralet-toolkit/releases/tag/world-data). To update them for
 everyone, without a new plugin:
 
-1. Change `src/DaraletPlayer/Resources/locations.xml` or `src/DaraletPlayer/Resources/dereth-map.png` (keep the map
-   2048x2048 and laid out the same) and merge it into `main`.
-2. The **World data** workflow (`.github/workflows/world-data.yml`) uploads both files and a `manifest.json` of their
+1. Change `src/DaraletPlayer/Resources/locations.xml` or a map in `src/DaraletPlayer/Resources` (`dereth-map.png`, or a
+   season's `dereth-map-*.png`; keep it 2048x2048 and laid out the same) and merge it into `main`.
+2. The **World data** workflow (`.github/workflows/world-data.yml`) uploads them all and a `manifest.json` of their
    hashes to the release. It can also be run by hand from the Actions tab.
 3. Players get them the next time the plugin starts, or straight away with **Check for map updates**.
 
 The release is a pre-release with a fixed tag, so it never shows up as the plugin's latest release. Don't edit it by
 hand: the workflow replaces its files each time. Daralet Admin builds in the same files, so copy them over there too when
-you next release it (it downloads them anyway).
+you next release it (it downloads them anyway; the season maps are only the toolkit's).
+
+The season maps are drawn by `tools/map-seasons/draw_season.py` from that season's `client_portal.dat` and
+`dereth-map.png`, so draw them again after changing `dereth-map.png`. `dereth-map-winter-full.png` is an estimate, made
+from the winter onset's dat with snow on more ground. To draw it from the real one:
+
+```bash
+pip install numpy pillow
+python tools/map-seasons/draw_season.py client_portal_WinterFull.dat client_cell_1.dat src/DaraletPlayer/Resources/dereth-map-winter-full.png
+```

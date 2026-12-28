@@ -1,5 +1,5 @@
-# Publishes the map image and locations.xml as the "world-data" release, which both Daralet plugins download when they
-# start (Map/WorldData.cs here and in Daralet Admin). Runs whenever either file changes on main, or by hand from the
+# Publishes the map images (one a season) and locations.xml as the "world-data" release, which both Daralet plugins
+# download when they start (Map/WorldData.cs here and in Daralet Admin). Runs whenever one of them changes on main, or by hand from the
 # Actions tab (Run workflow).
 #
 # The release keeps its tag and has its files replaced each time. manifest.json goes up last, so it only ever names files
@@ -11,7 +11,7 @@ on:
     branches: [main]
     paths:
       - src/DaraletPlayer/Resources/locations.xml
-      - src/DaraletPlayer/Resources/dereth-map.png
+      - src/DaraletPlayer/Resources/dereth-map*.png
   workflow_dispatch:
 
 permissions:
@@ -34,11 +34,12 @@ jobs:
       - name: Write manifest.json
         run: |
           mkdir out
-          cp src/DaraletPlayer/Resources/locations.xml src/DaraletPlayer/Resources/dereth-map.png out/
+          cp src/DaraletPlayer/Resources/locations.xml src/DaraletPlayer/Resources/dereth-map*.png out/
 
           # format 1 is what WorldData.Format reads; raise both together only when old plugins couldn't read the files
           files='[]'
-          for name in locations.xml dereth-map.png; do
+          for file in out/*; do
+            name=$(basename "$file")
             files=$(jq -c --arg name "$name" --arg sha "$(sha256sum "out/$name" | cut -d' ' -f1)" --argjson size "$(stat -c %s "out/$name")" \
               '. + [{name: $name, sha256: $sha, size: $size}]' <<< "$files")
           done
@@ -55,6 +56,6 @@ jobs:
 
       - name: Upload the files, then the manifest
         run: |
-          gh release upload "$TAG" out/locations.xml out/dereth-map.png --clobber
+          gh release upload "$TAG" out/locations.xml out/dereth-map*.png --clobber
           gh release upload "$TAG" out/manifest.json --clobber
           gh release edit "$TAG" --notes "The map and places the Daralet plugins download, from $GITHUB_SHA ($(date -u '+%Y-%m-%d %H:%M UTC')). Published by .github/workflows/world-data.yml: don't edit by hand."

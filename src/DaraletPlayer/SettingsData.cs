@@ -124,6 +124,8 @@ namespace DaraletPlayer {
         /// </summary>
         [DataMember(Name = "saleItems")] public Dictionary<string, List<uint>> SaleItems;
         [DataMember(Name = "mapTextScale")] public float MapTextScale;
+        /// <summary>The season the map shows (MapSeasonInfo.Key), or null to go by the game's own.</summary>
+        [DataMember(Name = "mapSeason")] public string MapSeason;
         [DataMember(Name = "mapFollow")] public bool MapFollow;
         /// <summary>The map window (the World tab's map on its own) keeps centred on you.</summary>
         [DataMember(Name = "mapWindowFollow")] public bool MapWindowFollow;

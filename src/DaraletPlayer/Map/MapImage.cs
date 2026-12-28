@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -29,8 +30,11 @@ namespace DaraletPlayer.Map {
         private bool reloadWanted;
         private bool disposed;
 
-        /// <summary>The map image downloaded by WorldData, or null to use the built-in one. Read when the map loads.</summary>
-        public static volatile string DownloadedImage;
+        /// <summary>
+        /// Where the map image may be, best first (MapSeasonInfo.Files); with none of them there, it's the built-in one.
+        /// Read when the map loads.
+        /// </summary>
+        private volatile List<string> files = new List<string>();
 
         public bool Loaded => tilesMade == TileGrid * TileGrid;
 
@@ -110,21 +114,21 @@ namespace DaraletPlayer.Map {
         }
 
         /// <summary>
-        /// Loads the map image again (WorldData downloaded a new one), keeping the old one up until the new one's ready.
+        /// Loads the map image from the first of these files that's there (at login, for another season, or as WorldData
+        /// downloaded a new one), keeping the old one up until the new one's ready.
         /// </summary>
-        public void Reload() {
-            reloadWanted = true;
+        public void Load(List<string> from) {
+            files = from;
+            reloadWanted = loadStarted;
         }
 
         /// <summary>
-        /// The map image: a dereth-map.png next to the dll, then the downloaded one, then the built-in one. It must be laid
-        /// out like the built-in one (MapProjection); one that isn't square is skipped.
+        /// The map image: the first of the files that's there, else the built-in one. It must be laid out like the built-in
+        /// one (MapProjection); one that isn't square is skipped.
         /// </summary>
         private Bitmap OpenImage() {
-            var besideDll = Path.Combine(PluginCore.AssemblyDirectory ?? "", MapView.ImageFileName);
-
-            foreach (var file in new[] { besideDll, DownloadedImage }) {
-                if (string.IsNullOrEmpty(file) || !File.Exists(file)) {
+            foreach (var file in files) {
+                if (!File.Exists(file)) {
                     continue;
                 }
 

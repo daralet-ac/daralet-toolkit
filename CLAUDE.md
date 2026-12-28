@@ -335,17 +335,30 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   ways, north up) with 4 pixels of sea round it (`Map/MapProjection.cs`). It came from Daralet Admin's `tools/MapGen`, made
   from the server's dat files, then had some islands and artifacts painted out by hand; `Resources/dereth-map.PSD` is the
   Photoshop source for that edit (not built into the plugin). To change it, edit that file and rebuild. Or, to try an edit first, put a `dereth-map.png`
-  next to the plugin dll: it's drawn instead (`MapView.OpenImage`), once the plugin next starts. It has to keep the same
+  next to the plugin dll: it's drawn instead (`MapImage.OpenImage`), once the plugin next starts. It has to keep the same
   layout, or places land in the wrong spots, and be square (one that isn't is skipped, with a line in chat).
-- **World data** (`Map/WorldData.cs`, `.github/workflows/world-data.yml`): the map image and `locations.xml` update
-  without a new plugin. On every push to `main` that changes either file, the workflow uploads them, then a
+- **The map's seasons** (`Map/MapSeasonInfo.cs`, `Map/SeasonReader.cs`, `Ui/WorldTab.Season.cs`, `SettingsData.MapSeason`;
+  the user's call, December 2026): four maps, `dereth-map.png` being spring and summer's, then `dereth-map-autumn.png`,
+  `-winter-onset` and `-winter-full`. Automatic (null, to start) goes by the player's own portal dat, read once a game:
+  the region file's ground textures (`0x13000000`; read it with `ReadFromDat<RegionDesc>`, as UtilityBelt's reader leaves
+  `PortalDat.RegionDesc` null) and a tree's (`0x050025F3`). Winter gives Grassland the Snow texture; the onset's dat has
+  three kinds of ground under snow or ice, and more counts as the full winter; autumn only changes the trees. Checked
+  outside the game against the server's October, November and December 2026 dats (autumn, and the onset); the full
+  winter's rule is a guess, its dat not having been at hand. Season in the World tab's Settings pins one. The three aren't
+  built into the dll (10 MB more, kept again by each hot reload): they're only world data, the usual map standing in till
+  they're down, and one can sit next to the dll too (`MapSeasonInfo.Files` has the order). They're drawn by
+  `tools/map-seasons/draw_season.py` from the season's dat and `dereth-map.png`: draw them again when that's edited.
+  **`dereth-map-winter-full.png` is an estimate** (`--guess-full-winter`), to be redrawn from the real dat (the command's
+  in the README). Untested in the game when written.
+- **World data** (`Map/WorldData.cs`, `.github/workflows/world-data.yml`): the map images (`dereth-map*.png`)
+  and `locations.xml` update without a new plugin. On every push to `main` that changes one, the workflow uploads them, then a
   `manifest.json` (`format`, `published`, `commit`, and each file's `name`, `sha256` and `size`), to the
   `world-data` pre-release (fixed tag, files replaced with `--clobber`). When the plugin starts, `WorldData` reads the
   manifest from `releases/download/world-data/`, downloads any file whose hash differs from what it has, checks the hash
   and the contents (`Locations.Check`, `WorldData.CheckSquarePng`), and saves it in
   `Documents\Decal Plugins\Daralet Toolkit\world-data`. A file that matches the built-in one isn't downloaded. This all runs off
   the game's thread; `WorldData.Version` going up is the World tab's cue to reload the places and the maps
-  (`MapView.Reload`), on the game's thread. Lookup order for both files: next to the dll, then downloaded, then built in.
+  (`MapImage.Load`), on the game's thread. Lookup order for both files: next to the dll, then downloaded, then built in.
   Daralet Admin has copies of `WorldData.cs` and `Locations.cs` and reads the same release: keep them the same. Raise
   `WorldData.Format` (and the workflow's `format`) only when old plugins couldn't read the files; they then keep what
   they have.
