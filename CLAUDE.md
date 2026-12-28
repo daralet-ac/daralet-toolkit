@@ -945,7 +945,12 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   attack goes past the desired power, advanced combat or not); the slider (message 0xA) stores the desired power at
   `+0x4C`, which the window does too, then calls `CM_Combat::SendNotice_DesiredAttackPowerChanged` (`0x6AAE60`, static
   cdecl) so the game's slider follows. A held button is let go of when the mouse is, read from Windows, in case the
-  window went first. Only when needed is ticked the first time it's made (`PowerBarOptions.WindowSetUp`). Its grip
+  window went first. The press is handed back from ImGui at once (`igClearActiveID`, `PowerBarPanel.LetGoOfPress`), the
+  bar's drag and the held height followed by hand: an item held in ImGui has it want the keyboard, and UtilityBelt keeps
+  every key from the game meanwhile, so a player holding an attack couldn't steer or stop ("if you move it freezes").
+  An attack begun out of reach doesn't build (`0x56C850` starts the bar only in range): `EndAttackRequest` then sends
+  the desired power, which is why running up to a mob swings at full power with the mark at 100%, as in the game's own
+  panel. Only when needed is ticked the first time it's made (`PowerBarOptions.WindowSetUp`). Its grip
   sets Bar width. Found with
   throwaway tools: Iced over `acclient.exe`, and daralet-ACE's dat-loader dumping LayoutDescs and exporting textures.
   Untested in the game when written.

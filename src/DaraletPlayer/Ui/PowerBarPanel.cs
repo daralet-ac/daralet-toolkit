@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using DaraletPlayer.Feed;
 using Decal.Adapter;
 using ImGuiNET;
@@ -44,6 +45,12 @@ namespace DaraletPlayer.Ui {
 
         /// <summary>The bar's width while its grip is dragged, in pixels at 100%, before rounding; null otherwise.</summary>
         private float? dragWidth;
+
+        /// <summary>The desired power is being dragged along the bar, the press let go of by ImGui (see LetGoOfPress).</summary>
+        private bool draggingBar;
+
+        [DllImport("cimgui", CallingConvention = CallingConvention.Cdecl)]
+        private static extern void igClearActiveID();
 
         public PowerBarPanel(Settings settings)
             : base("power-bar", "Power bar", settings, new[] { GameCombat }, new Vector2(250, 440), inUse: InUse,
@@ -93,6 +100,21 @@ namespace DaraletPlayer.Ui {
             var height = heldHeight;
             heldHeight = 0;
             ClientCombat.ReleaseHeight(height);
+        }
+
+        /// <summary>
+        /// Hands a press on the bar or a height button back from ImGui at once, the window following the mouse itself
+        /// (draggingBar, heldHeight, let go of on RenderFrame). An item held in ImGui makes it want the keyboard, and
+        /// UtilityBelt.Service then keeps every key from the game: holding an attack, the character couldn't be steered
+        /// or stopped, and the keys let go of meanwhile were only sent on later (KeyReleases).
+        /// </summary>
+        private static void LetGoOfPress() {
+            try {
+                igClearActiveID();
+            }
+            catch (Exception ex) {
+                PluginCore.Log(ex);
+            }
         }
 
         protected override void RenderContents() {
@@ -158,7 +180,16 @@ namespace DaraletPlayer.Ui {
             var max = min + new Vector2(width, height);
             ImGui.InvisibleButton("##power-bar", new Vector2(width, height));
 
-            if (ImGui.IsItemActive()) {
+            if (ImGui.IsItemActivated()) {
+                draggingBar = true;
+                LetGoOfPress();
+            }
+
+            if (draggingBar && !ImGui.IsMouseDown(ImGuiMouseButton.Left)) {
+                draggingBar = false;
+            }
+
+            if (draggingBar) {
                 var wanted = PowerBarOptions.Clamp((ImGui.GetIO().MousePos.X - min.X) / width);
 
                 if (Math.Abs(wanted - combat.Desired) > 0.001f && ClientCombat.SetDesiredPower(wanted)) {
@@ -269,17 +300,16 @@ namespace DaraletPlayer.Ui {
                 if (ClientCombat.PressHeight(height)) {
                     heldHeight = height;
                 }
-            }
 
-            if (ImGui.IsItemDeactivated() && heldHeight == height) {
-                Release();
+                // let go of by Core_RenderFrame when the mouse is
+                LetGoOfPress();
             }
 
             Widgets.Tip($"Hold to build an attack aimed {name.ToLowerInvariant()}, and let go to make it, as the game's "
                 + $"{name} button does. The one marked is the height your attack keys use.");
 
             var chosen = combat.Height == height;
-            var pressed = ImGui.IsItemActive();
+            var pressed = heldHeight == height;
             var hovered = ImGui.IsItemHovered();
             var drawList = ImGui.GetWindowDrawList();
             var max = min + size;
