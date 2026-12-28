@@ -214,7 +214,7 @@
     <loc id="207" name="Thasali Dungeon" type="Dungeon" NS="-29.3" EW="24.6" dungeonId="452"></loc>
     <loc id="208" name="Colier Lifestone" type="Lifestone" NS="57.4" EW="38.6"></loc>
     <loc id="209" name="Empyrean Power Station" type="Landmark" NS="38.6" EW="9.7"></loc>
-    <loc id="210" name="Mountain Retreat" type="Outpost" NS="59.8" EW="-4.2"></loc>
+    <loc id="210" name="Mountain Retreat" type="Town" NS="59.8" EW="-4.2"></loc>
     <loc id="211" name="Mountain Retreat Lifestone" type="Lifestone" NS="59.8" EW="-4.2"></loc>
     <loc id="212" name="Portal to Hilltop" type="WildernessPortal" NS="59.7" EW="-4" exitNS="32.8" exitEW="34.7"></loc>
     <loc id="213" name="Undead Shrine" type="Landmark" NS="51.9" EW="0.6"></loc>
@@ -1716,4 +1716,18 @@
     <loc id="1703" name="Southeast Camp Attunement Device" type="Bindstone" NS="46.2" EW="70.8"></loc>
     <loc id="1704" name="Jabir" type="NPC" NS="46.2" EW="70.8"></loc>
     <loc id="1705" name="Lifestone" type="Lifestone" NS="46.2" EW="70.8"></loc>
+    <loc id="1706" name="Esper Brazier 1: First Fire" type="Landmark" NS="62.2" EW="-6.8"></loc>
+    <loc id="1707" name="Esper Brazier 2: West Watch" type="Landmark" NS="61.8" EW="-12.3"></loc>
+    <loc id="1708" name="Esper Brazier 3: Crystal Road Fire" type="Landmark" NS="67.9" EW="-11.7"></loc>
+    <loc id="1709" name="Esper Brazier 4: Low Shelf Fire" type="Landmark" NS="67.3" EW="-14.7"></loc>
+    <loc id="1710" name="Esper Brazier 5: East Fork Fire" type="Landmark" NS="67.3" EW="-5.7"></loc>
+    <loc id="1711" name="Esper Brazier 6: Mine Hollow Fire" type="Landmark" NS="72.7" EW="-10.3"></loc>
+    <loc id="1712" name="Esper Brazier 7: Far Ridge Fire" type="Landmark" NS="73.3" EW="-15.3"></loc>
+    <loc id="1713" name="Esper Brazier 8: High Saddle Fire" type="Landmark" NS="74.9" EW="-4.7"></loc>
+    <loc id="1714" name="Esper Brazier 9: North Crown Fire" type="Landmark" NS="78.9" EW="-8.8"></loc>
+    <loc id="1715" name="Esper Brazier 10: Last Fire" type="Landmark" NS="82.8" EW="-12.0"></loc>
+    <loc id="1716" name="Esper Brazier 11: Shade Pass Fire" type="Landmark" NS="69.4" EW="0.5"></loc>
+    <loc id="1717" name="Esper Brazier 12: Frore Road Fire" type="Landmark" NS="67.3" EW="6.0"></loc>
+    <loc id="1718" name="Esper Brazier 13: Valley Fire" type="Landmark" NS="56.9" EW="-11.5"></loc>
+    <loc id="1719" name="Esper Brazier 14: Stonehold Road Fire" type="Landmark" NS="58.6" EW="-16.2"></loc>
 </locations>
