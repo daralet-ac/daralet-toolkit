@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using DaraletPlayer.Feed;
 using Decal.Adapter;
+using ImGuiNET;
 
 namespace DaraletPlayer.Ui {
     /// <summary>
@@ -10,7 +12,8 @@ namespace DaraletPlayer.Ui {
     /// turned off or the plugin stops. Nothing of it is saved: the game sets its UI up afresh at each login.
     /// Enter still opens the game's chat bar, hidden or not, so while Hide game chat (or Enter types here) is on, the
     /// moment the chat bar takes the keyboard (Decal's ChatState) it's taken from it (ClientElements.ClearFocus) and the
-    /// main chat window's box gets it instead.
+    /// main chat window's box gets it instead. After a login the game leaves Enter unanswered until the screen's clicked, so
+    /// until it has opened its chat bar once, Enter is read from Windows too (ChatEnterKey).
     /// </summary>
     internal sealed partial class ChatWindows {
         private static readonly TimeSpan ReapplyEvery = TimeSpan.FromSeconds(1);
@@ -24,6 +27,9 @@ namespace DaraletPlayer.Ui {
 
         private const int LeftButton = 0x01;
         private const int RightButton = 0x02;
+        private const int EnterKey = 0x0D;
+
+        private readonly ChatEnterKey enterKey = new ChatEnterKey();
 
         /// <summary>Which of the game's chat windows were showing when they were hidden, to show those again.</summary>
         private readonly Dictionary<uint, bool> gameChatWasShown = new Dictionary<uint, bool>();
@@ -35,6 +41,7 @@ namespace DaraletPlayer.Ui {
         /// <summary>Whether the chat bar has been looked at since login (or since taking it was turned on).</summary>
         private bool chatBarSeen;
         private bool enterLogged;
+        private bool unansweredLogged;
         private bool otherBoxLogged;
         private bool clickLogged;
 
@@ -60,6 +67,7 @@ namespace DaraletPlayer.Ui {
 
                 chatBarWasActive = false;
                 chatBarSeen = false;
+                enterKey.Reset();
                 return;
             }
 
@@ -178,6 +186,7 @@ namespace DaraletPlayer.Ui {
             }
 
             if (take && active && !chatBarWasActive) {
+                enterKey.GameAnswered();
                 var cleared = ClientElements.ClearFocus();
                 Focus(TypingWindow());
 
@@ -189,6 +198,36 @@ namespace DaraletPlayer.Ui {
             }
 
             chatBarWasActive = active;
+            StartUnanswered(take, active);
+        }
+
+        /// <summary>
+        /// Starts typing for an Enter the game didn't open its chat bar for, as it doesn't after a login until the screen's
+        /// been clicked. Only until the game has opened the bar once (ChatEnterKey).
+        /// </summary>
+        private void StartUnanswered(bool take, bool active) {
+            if (ImGui.GetCurrentContext() == IntPtr.Zero) {
+                return;
+            }
+
+            var io = ImGui.GetIO();
+            var ready = take && Hotkeys.GameInFront() && !Hotkeys.IsDown(Keys.Alt);
+
+            if (!enterKey.Step(DateTime.UtcNow, Hotkeys.IsDown(EnterKey), ready, active || io.WantTextInput)) {
+                return;
+            }
+
+            // what the game had the keyboard on, for finding out why it didn't answer
+            var focusInChat = ClientElements.FocusIsIn(GameChatElements());
+            var cleared = ClientElements.ClearFocus();
+            Focus(TypingWindow());
+
+            if (!unansweredLogged) {
+                unansweredLogged = true;
+                PluginCore.LogFile("[chat] the game didn't open its chat bar for Enter: typing started without it (its focus "
+                    + $"{(cleared ? "cleared" : "was on nothing")}, in its chat: {focusInChat?.ToString() ?? "can't tell"}, "
+                    + $"ImGui wants the keyboard: {io.WantCaptureKeyboard})");
+            }
         }
     }
 }

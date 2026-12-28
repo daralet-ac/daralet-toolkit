@@ -91,6 +91,9 @@ namespace DaraletPlayer.Ui {
         public PlayerFeed Feed => feed;
         public ItemIcons Icons => icons;
         public IReadOnlyList<ChatLine> Lines => lines;
+
+        /// <summary>What you've sent, for Up and Down in any window's box.</summary>
+        public ChatHistory Sent { get; } = new ChatHistory();
         public string SaveFolder => file.Folder;
 
         /// <summary>The oldest line kept: anything older is gone from every window.</summary>

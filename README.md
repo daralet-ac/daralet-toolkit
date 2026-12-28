@@ -28,7 +28,7 @@ the game with:
   while they have lines you haven't read. Hover a line to copy it; click a name for a tell. **Link in chat**, in an
   item's right-click menu, puts a link to it in your chat box: anyone with the plugin sees the item, every stat, when
   they hover it. **Chat** under Client UI Override hides the game's chat windows to use these instead; Enter types in
-  them. `/dap chat` shows and hides the main chat window.
+  them. `/dap chat` shows and hides the main chat window. Up and Down in the box go through what you've sent.
 - **Combat**: what you're fighting: its health, stamina and mana, every buff and debuff on it, and its threat table (who
   it wants to attack), with a window that stays on screen too. And hotbars: drag potions, kits, weapons or spells onto them
   and use or cast them with a click or a hotkey. Each bar can have as many slots, rows and pages as you like, its own colours, and

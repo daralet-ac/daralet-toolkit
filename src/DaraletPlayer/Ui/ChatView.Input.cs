@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Text;
 using DaraletPlayer.Feed;
 using ImGuiNET;
@@ -8,20 +7,18 @@ namespace DaraletPlayer.Ui {
     /// <summary>
     /// A chat window's box to type in: who it goes to on its left (its talk focus, as the game's chat options box picks one:
     /// ChatTalk), its options on the right. Enter sends and, unless Keep typing is ticked, hands the keyboard back to the
-    /// game, as the game's chat bar does; Escape leaves it. Up and Down go through what you've sent. Text put in while it's
-    /// being typed in (a linked item) goes in through ImGui's callback, since ImGui keeps its own copy of the box's text
+    /// game, as the game's chat bar does; Escape leaves it. Up and Down go through what you've
+    /// sent, from any of the chat windows (ChatHistory). Text put in while it's being typed in (a linked item) goes in through ImGui's callback, since ImGui keeps its own copy of the box's text
     /// while it's active.
     /// </summary>
     internal sealed unsafe partial class ChatView {
-        private const int MaxHistory = 50;
         private const uint MaxLength = 500;
 
-        private readonly List<string> sent = new List<string>();
+        private static bool historyLogged;
+
         private readonly ImGuiInputTextCallback callback;
 
         private string input = "";
-        private int historyAt = -1;
-        private string historyDraft;
         private bool focusNext;
         private bool inputActive;
 
@@ -65,7 +62,8 @@ namespace DaraletPlayer.Ui {
             if (ImGui.Button($"{label}##chat-talk")) {
                 ImGui.OpenPopup("chat-talk");
             }
-            Widgets.Tip(tip + " Click to pick who it goes to. A line you start with / or @ is a command, sent as typed.");
+            Widgets.Tip(tip + " Click to pick who it goes to. A line you start with / or @ is a command, sent as typed. "
+                + "Up and Down go through what you've sent.");
 
             RenderTalkMenu();
 
@@ -88,7 +86,12 @@ namespace DaraletPlayer.Ui {
             var flags = ImGuiInputTextFlags.EnterReturnsTrue | ImGuiInputTextFlags.CallbackHistory
                 | ImGuiInputTextFlags.CallbackAlways;
             var entered = ImGui.InputTextWithHint("##chat-input", Hint(talk), ref input, MaxLength, flags, callback);
+            var wasActive = inputActive;
             inputActive = ImGui.IsItemActive();
+
+            if (wasActive && !inputActive) {
+                owner.Sent.Reset();
+            }
 
             if (inputActive) {
                 LastTyped = index;
@@ -176,8 +179,6 @@ namespace DaraletPlayer.Ui {
         /// <summary>Sends what's typed, to whoever the window's talk focus says, or says in the window why it can't.</summary>
         private void Submit() {
             var text = (input ?? "").Trim();
-            historyAt = -1;
-            historyDraft = null;
 
             if (text.Length == 0) {
                 return;
@@ -195,14 +196,7 @@ namespace DaraletPlayer.Ui {
                 return;
             }
 
-            if (sent.Count == 0 || sent[sent.Count - 1] != text) {
-                sent.Add(text);
-
-                if (sent.Count > MaxHistory) {
-                    sent.RemoveAt(0);
-                }
-            }
-
+            owner.Sent.Add(text);
             input = "";
             scrollToBottom = true;
             owner.Send(command);
@@ -238,31 +232,22 @@ namespace DaraletPlayer.Ui {
                     return 0;
                 }
 
-                if (data.EventFlag != ImGuiInputTextFlags.CallbackHistory || sent.Count == 0) {
+                if (data.EventFlag != ImGuiInputTextFlags.CallbackHistory) {
                     return 0;
                 }
 
-                if (data.EventKey == ImGuiKey.UpArrow) {
-                    if (historyAt < 0) {
-                        historyDraft = Encoding.UTF8.GetString((byte*)data.Buf, data.BufTextLen);
-                        historyAt = sent.Count - 1;
-                    }
-                    else if (historyAt > 0) {
-                        historyAt--;
-                    }
-                }
-                else if (data.EventKey == ImGuiKey.DownArrow) {
-                    if (historyAt < 0) {
-                        return 0;
-                    }
-
-                    historyAt = historyAt + 1 < sent.Count ? historyAt + 1 : -1;
-                }
-                else {
-                    return 0;
+                if (!historyLogged) {
+                    historyLogged = true;
+                    PluginCore.LogFile($"[chat] {data.EventKey} in the box, {owner.Sent.Count} sent lines to go through");
                 }
 
-                Replace(data, historyAt < 0 ? historyDraft ?? "" : sent[historyAt]);
+                var line = data.EventKey == ImGuiKey.UpArrow
+                    ? owner.Sent.Older(Encoding.UTF8.GetString((byte*)data.Buf, data.BufTextLen))
+                    : owner.Sent.Newer();
+
+                if (line != null) {
+                    Replace(data, line);
+                }
             }
             catch (Exception ex) {
                 PluginCore.LogFile($"[chat] typing: {ex.Message}");

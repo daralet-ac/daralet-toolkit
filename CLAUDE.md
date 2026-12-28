@@ -1552,7 +1552,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   to your last tell, fellowship `/f`, allegiance `/a`, patron `/p`, vassals `/v`, covassals `/c`, monarch `/m`, the
   channels `/general`, `/trade`, `/lfg`, `/roleplay`, `/society`, `/olthoi`, or your own) puts its command in front,
   and a line starting with / or @ goes as typed, through `Actions.InvokeChatParser` (so other plugins' commands work).
-  Up and Down go through what you've sent. Text put in while the box is typed in goes through ImGui's callback
+  Up and Down go through what you've sent, one history for every chat window (`ChatHistory`; each kept its own at first, so
+  Up did nothing in a tab nothing had been sent from), forgotten at logout or a reload. The first press a session is
+  logged: with no such line, ImGui never heard the key. Text put in while the box is typed in goes through ImGui's callback
   (`CallbackAlways`), since ImGui keeps its own copy of an active box's text. A tell that can't go says why in that
   window alone (`ChatView.Note`). **Hide game chat** (`ChatSettings.HideGameChat`, also Client UI Override's Chat;
   `ChatWindows.GameChat.cs`): the game's chat windows, Decal's `UIElementType` Chat `0x10000601` (which has the chat
@@ -1562,9 +1564,12 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   `UIElementManager::SetFocusElement(null)`) and the plugin's box focused instead (with Enter types here too). But
   `ChatState` is true for any of the game's text boxes, and the stack bar's number box lost every key typed in it, so
   only a focus inside one of the chat windows is taken (`ClientElements.FocusIsIn`, climbing `UIRegion.m_parent`).
-  It's taken as `ChatState` turns true, and at login the chat bar already has the keyboard, so Enter did nothing until a
-  click had cleared it (log.txt never said "took the chat bar"): the first look after login clears it, as that click
-  would, without opening the plugin's box (`chatBarSeen`). Untested in the game when written.
+  After a login Enter did nothing until the screen was clicked. The first fix took the chat bar to have the keyboard
+  already and cleared it at the first look (`chatBarSeen`), but its log line never once showed up: `ChatState` is false
+  then, and the game just doesn't open its bar for Enter (why isn't known). So until it has opened it once since login,
+  Enter is read from Windows too, and one the game hasn't answered in 100ms starts typing in the plugin's box
+  (`ChatEnterKey`, `StartUnanswered`); after that only the bar is followed, so chat put on another key stays there.
+  `[chat] the game didn't open its chat bar` says what had the focus. Untested in the game when written.
   **Links:** a click on one is handed to Decal's `ChatNameClicked` as the game's chat would (CoreManager's private
   `myHooks_ChatClickIntercept`, by reflection), so every plugin's links work here, the plugin's own included; a name no
   plugin takes starts a tell. **Item links** (`ChatWindows.Links.cs`, `Feed/ChatItemLink.cs`,
