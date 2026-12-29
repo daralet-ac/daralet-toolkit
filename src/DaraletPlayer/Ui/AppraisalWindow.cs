@@ -128,7 +128,8 @@ namespace DaraletPlayer.Ui {
                 var lines = ItemLines.Build(item);
                 ItemUse.ShowStoredMana(lines, guid, gear: true);
                 var named = lines.Where(l => l.Style != ItemLineStyle.Heading).Select(l => l.Text).ToList();
-                lines.AddRange(ItemUse.AppraisalLines(guid, named, out var properties, item.Use));
+                lines.AddRange(ItemUse.AppraisalLines(guid, named, out var properties,
+                    item.UseInsteadOfAppraisals));
                 RenderLines(lines, wrap, properties);
 
                 // last, and closed until opened: the item's own stats come first
@@ -273,14 +274,15 @@ namespace DaraletPlayer.Ui {
 
         /// <summary>
         /// The game appraisal's description of each property the line just drawn names, while it's hovered: the name in
-        /// the heading colour, the description under it.
+        /// the heading colour, the description under it. Shown whether or not Tooltips only while holding has its key held:
+        /// it's part of the appraisal, and nothing else says it's there.
         /// </summary>
         private static void RenderDescriptionTip(List<KeyValuePair<string, string>> descriptions) {
             if (descriptions.Count == 0 || !ImGui.IsItemHovered()) {
                 return;
             }
 
-            Widgets.BeginTooltip();
+            Widgets.BeginTooltip(always: true);
             ImGui.PushTextWrapPos(ImGui.GetFontSize() * 28);
 
             for (var i = 0; i < descriptions.Count; i++) {

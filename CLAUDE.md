@@ -1916,7 +1916,8 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   appraisal explains each property in a "Property Descriptions:" block atop the long description (`~ Name: text`
   lines, from AppraiseInfo's `_additionalPropertiesLongDescriptionsText`), which `Feed/PropertyDescriptions.cs` splits
   off, so hovering a line that names a property ("Biting Strike: +3%", "Mighty Thews II, Fire Rending") shows its
-  description; any no line names stay in the Description. Off, Appraise opens the game's own appraisal panel
+  description (`always`, whatever Tooltips only while holding says, which hid them until December 2026); any no line
+  names stay in the Description. Off, Appraise opens the game's own appraisal panel
   (`ClientToolbar.Examine`, the magnifier's notice), and only if that can't be called selects the item for the game's
   appraise key. `Appraisal.Object(id)` appraises anything by id as the Toolbar window's magnifier does: an item in the
   Appraisal window, a creature, NPC or player in Creature Appraisal while it Replaces the game's
@@ -1929,7 +1930,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   creature or a ResistItemAppraisal 999 item, never another's packs); an older server's go to the game's panel. The same
   feature sends each item's own **Use** text (`CorpseItemInfo.Use`, the world database's `PropertyString.Use`), which
   the Appraisal window shows in place of the appraisal's, the server having added its mods, sockets and the like to it
-  (AppraiseInfo's `_extraPropertiesText`), which the item's lines show already. A weapon's **proc spell** (cast on strike,
+  (AppraiseInfo's `_extraPropertiesText`), which the item's lines show already. But a carved jewel's effect and a sigil
+  trinket's intensity and mana cost reduction are only in that, so those two keep the appraisal's
+  (`CorpseItemInfo.UseInsteadOfAppraisals`). A weapon's **proc spell** (cast on strike,
   `ProcSpell`, not in its spell book) leads its Spells, from the server's describe (`PlayerUiCorpseData.Describe`; the
   Market API's own listings still leave it out).
   **Right-click appraises** (`Ui/RightClick.cs`, `SettingsData.RightClickAppraises`, on to start, and `MenuKey`, Alt to

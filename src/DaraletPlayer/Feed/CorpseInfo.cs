@@ -32,6 +32,12 @@ namespace DaraletPlayer.Feed {
         /// </summary>
         [DataMember(Name = "use")] public string Use;
 
+        /// <summary>
+        /// The Use text to show in place of the appraisal's; null to show the appraisal's, which alone says what a carved
+        /// jewel does and a sigil trinket's intensity and mana cost reduction.
+        /// </summary>
+        public string UseInsteadOfAppraisals => Item?.IsCarvedJewel == true || Item?.SigilTrinketType != null ? null : Use;
+
         /// <summary>What a found recipe would teach; null for anything else, or from an older server.</summary>
         [DataMember(Name = "foundRecipe")] public FoundRecipeCopyInfo FoundRecipe;
 

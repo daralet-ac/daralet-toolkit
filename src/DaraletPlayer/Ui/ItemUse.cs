@@ -145,8 +145,9 @@ namespace DaraletPlayer.Ui {
         /// stay in the Description. Too long for the item tooltips, which keep to Lines.
         /// </summary>
         /// <param name="named">The texts of the lines shown above, to find which descriptions they name.</param>
-        /// <param name="ownUse">The item's own Use text from the server's description (CorpseItemInfo.Use), shown in place
-        /// of the appraisal's, which adds to it what the lines above already show; null to show the appraisal's.</param>
+        /// <param name="ownUse">The item's own Use text from the server's description
+        /// (CorpseItemInfo.UseInsteadOfAppraisals), shown in place of the appraisal's, which adds to it what the lines above
+        /// already show; null to show the appraisal's.</param>
         public static List<ItemLine> AppraisalLines(uint guid, IEnumerable<string> named, out PropertyDescriptions properties,
             string ownUse = null) {
             var lines = new List<ItemLine>();

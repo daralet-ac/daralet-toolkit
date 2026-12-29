@@ -51,5 +51,18 @@ namespace DaraletPlayer.Tests {
             Assert.AreEqual("Just a gem.", parsed.Rest);
             Assert.AreEqual("", PropertyDescriptions.Parse(null).Rest);
         }
+
+        [TestMethod]
+        public void JewelsAndTrinketsKeepTheAppraisalsUse() {
+            // their effects are only in the text appraisal adds
+            var jewel = new CorpseItemInfo { Use = "", Item = new MarketListing { IsCarvedJewel = true } };
+            var trinket = new CorpseItemInfo { Use = "", Item = new MarketListing { SigilTrinketType = "Compass" } };
+            var sword = new CorpseItemInfo { Use = "", Item = new MarketListing() };
+
+            Assert.IsNull(jewel.UseInsteadOfAppraisals);
+            Assert.IsNull(trinket.UseInsteadOfAppraisals);
+            Assert.AreEqual("", sword.UseInsteadOfAppraisals);
+            Assert.IsNull(new CorpseItemInfo().UseInsteadOfAppraisals, "an older server sends no Use");
+        }
     }
 }
