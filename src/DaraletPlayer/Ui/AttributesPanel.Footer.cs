@@ -103,7 +103,7 @@ namespace DaraletPlayer.Ui {
         /// <summary>
         /// Train, for an untrained skill: in Retail the game's own button, the green arrow the +1 raise has (06004CB6),
         /// bright with credits enough for it and dulled (06004CB7) without, half an arrow down so it sits beside the two
-        /// lines of credits as the game's does; in Modern a Train button.
+        /// lines of credits as the game's does; in Modern a Train button. It asks first (AttributesPanel.Train.cs).
         /// </summary>
         private void RenderTrain(StatRow row, int credits, bool retail, Vector2 size) {
             var key = row.Key;
@@ -132,13 +132,13 @@ namespace DaraletPlayer.Ui {
                 ImGui.EndDisabled();
             }
 
-            if (clicked && can && ClientTraining.TrainSkill((uint)row.Skill, row.TrainCost)) {
-                raising[key] = (DateTime.UtcNow, credits);
+            if (clicked && can) {
+                AskTrain(row);
             }
 
             Widgets.Tip(row.TrainCost <= 0 ? $"{row.Name} can't be told what training costs."
                 : $"Trains {row.Name} for {row.TrainCost} skill credit{(row.TrainCost == 1 ? "" : "s")}, as the game's "
-                    + "panel does." + (credits < row.TrainCost ? $" You have {credits}." : ""));
+                    + "panel does. Asks first." + (credits < row.TrainCost ? $" You have {credits}." : ""));
         }
 
         /// <summary>

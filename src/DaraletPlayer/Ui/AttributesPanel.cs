@@ -84,6 +84,7 @@ namespace DaraletPlayer.Ui {
             Widgets.EndChild();
             GamePanelArt.Separator(retail);
             RenderFooter(row, retail);
+            RenderTrainPopup();
 
             if (ClientTraining.Broken) {
                 Widgets.TextColored(Colors.Danger, "Raising is off: the game's training couldn't be used (see log.txt).");

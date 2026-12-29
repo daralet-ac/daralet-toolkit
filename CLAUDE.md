@@ -1114,7 +1114,15 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   one it called Unusable is hidden to start (which of the two wasn't confirmed). So every skill in the table is now listed:
   the trade skills' training and level come from `@playerui recipes` too (`Feed/SkillStanding.cs`, the further trained of
   the two), any it names that the table lacks are added, and one neither knows is untrained, its value "-". Decal's numbers
-  only show where its training agrees; untested in the game when written. The numbers are Decal's `CharacterFilter` (`Attributes[...]`,
+  only show where its training agrees; untested in the game when written. Decal's word isn't enough even for a skill it
+  names: it had a specialized Bow (2) as Unusable, so the window offered to train it and the server said "Failed to train
+  Bows!" (December 2026; why Decal has it so wasn't found). So each skill's training, XP, value and base are now the
+  client's own, as the game's panel reads them (`ClientSkills.Read`: your ACCWeenieObject's CACQualities, `+0x14C`,
+  `InqSkill` `0x592AF0` and `0x593380`), then Decal's, then the server's; `[skills]` lines say where they differ. A
+  vital's XP spent and base are the client's too (`ClientVital`, `InqAttribute2nd` `0x5927F0` and `0x592D20`): Decal's
+  XP didn't move with a raise, so Health went on costing 73 and its buttons waited out the two seconds each time
+  (untested in the game when written). The attributes' are Decal's, which do follow. Train asks first
+  (`AttributesPanel.Train.cs`, the user's call, December 2026), with the credits it costs and leaves. The other numbers are Decal's `CharacterFilter` (`Attributes[...]`,
   its `Exp`, `Base` and `Creation`; `Vitals[...]`, a `SkillInfoWrapper` with `XP` and `Base`; `Skills[...]`, with
   `Training`; `EffectiveAttribute` and `EffectiveSkill` for the values shown; a vital's current and maximum are
   `Actions.Vital`'s, since `CharacterFilter.EffectiveVital` gave the unbuffed base (5246 where the game showed
@@ -1740,7 +1748,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   bevelled blue frame they share and drawn as it is, `ItemIcons.DrawPlain`). A sigil slot you haven't unlocked isn't
   drawn at all (`AetheriaSlots`, `Feed/AetheriaFlags.cs`): the player's `AetheriaBitfield`, PropertyInt 322 (blue 1,
   yellow 2, red 4), which the server checks before wielding a sigil, sends at login (`SendOnLogin`, read with
-  `CharacterFilter.GetCharProperty`) and sends again when it changes (a private int update, `0x02CD`, read from the
+  `CharacterFilter.GetCharProperty`) and sends again when it changes (a public int update naming you, `0x02CE`, from an NPC's SetIntStat emote or
+  `/enable-aetheria`, which the plugin missed until December 2026, so a slot Caervannon unlocked only showed after a relog;
+  a private one, `0x02CD`, from Enlightenment; read from the
   message itself in case Decal doesn't follow it; `/enable-aetheria [flags]` sets it for a developer). `[aetheria]` lines
   in log.txt. The window grows by the panel's width when
   Worn is turned on and shrinks when it's off, once per window (`wornShownAs`, by host), and the Worn checkbox is above the
@@ -1932,7 +1942,11 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   the Appraisal window shows in place of the appraisal's, the server having added its mods, sockets and the like to it
   (AppraiseInfo's `_extraPropertiesText`), which the item's lines show already. But a carved jewel's effect and a sigil
   trinket's intensity and mana cost reduction are only in that, so those two keep the appraisal's
-  (`CorpseItemInfo.UseInsteadOfAppraisals`). A weapon's **proc spell** (cast on strike,
+  (`CorpseItemInfo.UseInsteadOfAppraisals`), as does anything not worn or wielded: the server sends "" for an item with no
+  Use of its own, which blanked the appraisal's. The texts are read from the appraisal message itself
+  (`Feed/ItemTexts.cs`, Decal's copy until one comes), so a vendor's stock has them too, and the description is the short one
+  (PropertyString 15) when there's no long: over a thousand items have only that, and showed none (December 2026).
+  Untested in the game when written. A weapon's **proc spell** (cast on strike,
   `ProcSpell`, not in its spell book) leads its Spells, from the server's describe (`PlayerUiCorpseData.Describe`; the
   Market API's own listings still leave it out).
   **Right-click appraises** (`Ui/RightClick.cs`, `SettingsData.RightClickAppraises`, on to start, and `MenuKey`, Alt to
@@ -2079,7 +2093,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   it is, which the game's is for a moment around login: the hotbars came back in the middle of the screen every login,
   and that place was saved over theirs.
   These windows have `NoFocusOnAppearing`; `BringToFront` focuses one once (Appraisal uses it, so a new appraisal isn't
-  hidden behind the main window). `menuItems` adds to a window's right-click menu, which never opens over an item, so whatever draws the item opens it
+  hidden behind the main window), waiting while the mouse holds an item of any window: ImGui lets go of the active item
+  when another window takes the focus, so with an Appraisal window up, which follows the selection, the press that
+  selected an item couldn't drag it (December 2026). `menuItems` adds to a window's right-click menu, which never opens over an item, so whatever draws the item opens it
   (`FloatingWindow.OpenMenu`, at the window's own ID scope): the fellowship window's is the vitals and Pin of
   the fellow right-clicked (`SettingsData.FellowVitals`, by name, each vital null to follow the Stamina/Mana checkboxes).
   Vital and threat bars are never shorter than the font (`Widgets.Bar`), nor narrower than their numbers

@@ -5,7 +5,8 @@ namespace DaraletPlayer.Feed {
     /// Which sigil slots you've unlocked: the player's AetheriaBitfield (PropertyInt 322), blue 1, yellow 2 and red 4
     /// (AetheriaBitfield in daralet-ACE). The server won't wield a sigil in a locked one (Player_Inventory's "verify
     /// Aetheria slot"), and it sends the number with your other properties at login (it's SendOnLogin) and again whenever
-    /// it changes (a private int update, as /enable-aetheria and the quests that unlock them do).
+    /// it changes: a public int update naming you from what unlocks one (the NPCs' SetIntStat emote, /enable-aetheria),
+    /// a private one from Enlightenment, which locks them again.
     /// </summary>
     public static class AetheriaFlags {
         public const int Property = 322;
@@ -15,6 +16,9 @@ namespace DaraletPlayer.Feed {
 
         /// <summary>The server's private update of one of your int properties: opcode, a sequence byte, the key, the value.</summary>
         public const uint PrivateUpdateInt = 0x02CD;
+
+        /// <summary>Its public one, of anything's, yours included: the same with the object's id before the key.</summary>
+        public const uint PublicUpdateInt = StoredMana.PublicUpdateInt;
 
         /// <summary>Whether a paperdoll place can be used: every one but a sigil slot whose flag you don't have.</summary>
         public static bool Unlocked(uint slotMask, int flags) {
@@ -30,18 +34,27 @@ namespace DaraletPlayer.Feed {
             }
         }
 
-        /// <summary>The new flags when a message is the server updating them, else null.</summary>
-        public static int? Read(byte[] message) {
+        /// <summary>The new flags when a message is the server updating yours, else null.</summary>
+        /// <param name="me">Your character: another player's public update reaches everyone near them.</param>
+        public static int? Read(byte[] message, int me) {
             if (message == null || message.Length < 13) {
                 return null;
             }
 
             using (var reader = new BinaryReader(new MemoryStream(message))) {
-                if (reader.ReadUInt32() != PrivateUpdateInt) {
+                var type = reader.ReadUInt32();
+                var isPublic = type == PublicUpdateInt;
+
+                if (type != PrivateUpdateInt && !(isPublic && message.Length >= 17)) {
                     return null;
                 }
 
                 reader.ReadByte(); // the sequence
+
+                if (isPublic && reader.ReadInt32() != me) {
+                    return null;
+                }
+
                 return reader.ReadUInt32() == Property ? reader.ReadInt32() : (int?)null;
             }
         }

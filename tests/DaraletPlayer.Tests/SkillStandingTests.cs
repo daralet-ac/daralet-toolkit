@@ -12,15 +12,15 @@ namespace DaraletPlayer.Tests {
         [DataRow(SkillStanding.Unusable, null, SkillStanding.Unusable)]
         [DataRow(SkillStanding.Trained, "Untrained", SkillStanding.Trained)]
         [DataRow(SkillStanding.Specialized, null, SkillStanding.Specialized)]
-        public void ASkillDecalLacksIsNeverLost(int? decal, string server, int standing) {
-            Assert.AreEqual(standing, SkillStanding.Of(decal, server));
+        public void ASkillTheClientLacksIsNeverLost(int? local, string server, int standing) {
+            Assert.AreEqual(standing, SkillStanding.Of(local, server));
         }
 
         [TestMethod]
-        public void DecalsNumbersOnlyCountWhenItHasTheSkillRight() {
-            Assert.IsTrue(SkillStanding.DecalKnows(SkillStanding.Trained, SkillStanding.Trained));
-            Assert.IsFalse(SkillStanding.DecalKnows(SkillStanding.Unusable, SkillStanding.Trained));
-            Assert.IsFalse(SkillStanding.DecalKnows(null, SkillStanding.Untrained));
+        public void TheClientsNumbersOnlyCountWhenItHasTheSkillRight() {
+            Assert.IsTrue(SkillStanding.Knows(SkillStanding.Trained, SkillStanding.Trained));
+            Assert.IsFalse(SkillStanding.Knows(SkillStanding.Unusable, SkillStanding.Trained));
+            Assert.IsFalse(SkillStanding.Knows(null, SkillStanding.Untrained));
         }
     }
 }

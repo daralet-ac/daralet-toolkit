@@ -5,8 +5,9 @@ using Decal.Adapter.Wrappers;
 
 namespace DaraletPlayer.Ui {
     /// <summary>
-    /// Your skills by number, Daralet's own included. Decal's CharacterFilter.Skills throws for a number its
-    /// CharFilterSkillType doesn't name, which Armorsmithing (17) and Weaving (26) are, though the filter under it takes any
+    /// Your skills by number, Daralet's own included, from the client's own copy (Read), as the game's skills panel has
+    /// them, else from Decal (Get), which said Unusable of a specialized Bow (a skill retail retired). Decal's
+    /// CharacterFilter.Skills throws for a number its CharFilterSkillType doesn't name, which Armorsmithing (17) and Weaving (26) are, though the filter under it takes any
     /// (ICharacterStats.get_Skill). Its interop dll isn't referenced, so that's reached by reflection, as Decal does it:
     /// the filter's SkillInfo in a SkillInfoWrapper, the last one of that skill let go of first. `[skills]` lines in
     /// log.txt.
@@ -20,9 +21,58 @@ namespace DaraletPlayer.Ui {
         /// <summary>Skills whose lack in Decal has been logged.</summary>
         private static readonly HashSet<int> noted = new HashSet<int>();
 
+        /// <summary>The client's Skill: a vtable, then its SKILL_ADVANCEMENT_CLASS, XP spent and four more, to 0x20.</summary>
+        private const int SkillSize = 0x20;
+
+        private static bool broken;
+
         private static ConstructorInfo wrap;
         private static MethodInfo getSkill;
         private static Type skillId;
+
+        /// <summary>
+        /// A skill from the client's own copy (ClientQualities), or null when it hasn't got it. CACQualities::InqSkill copies the skill out (0x592AF0) and gives its
+        /// level (0x593380: 1 for the base, 0 with buffs), the calls the game's skill rows make (0x4F2740). Game thread
+        /// only, once logged in.
+        /// </summary>
+        public static unsafe ClientSkill Read(int character, int skill) {
+            if (broken) {
+                return null;
+            }
+
+            try {
+                var qualities = ClientQualities.Of(character);
+
+                if (qualities == null) {
+                    return null;
+                }
+
+                var copy = stackalloc byte[SkillSize];
+                int value = 0, plain = 0;
+
+                if (((delegate* unmanaged[Thiscall]<void*, uint, byte*, int>)0x592AF0)(qualities, (uint)skill, copy) == 0) {
+                    return null;
+                }
+
+                var level = (delegate* unmanaged[Thiscall]<void*, uint, int*, int, int>)0x593380;
+
+                if (level(qualities, (uint)skill, &plain, 1) == 0 || level(qualities, (uint)skill, &value, 0) == 0) {
+                    return null;
+                }
+
+                return new ClientSkill {
+                    Training = *(int*)(copy + 4),
+                    Spent = *(uint*)(copy + 8),
+                    Value = value,
+                    Base = plain,
+                };
+            }
+            catch (Exception ex) {
+                broken = true;
+                PluginCore.LogFile($"[skills] couldn't read the client's skills, so they're Decal's: {ex}");
+                return null;
+            }
+        }
 
         /// <summary>A skill, or null for one Decal hasn't got.</summary>
         public static SkillInfoWrapper Get(CharacterFilter character, int skill) {
@@ -45,11 +95,11 @@ namespace DaraletPlayer.Ui {
             }
         }
 
-        /// <summary>Logs, once a skill, one Decal has nothing (or only Unusable) for, and what the server says of it.</summary>
-        public static void Note(int skill, int? decal, string server) {
-            if ((decal ?? 0) == 0 && noted.Add(skill)) {
-                PluginCore.LogFile($"[skills] {skill}: Decal says {(decal == null ? "nothing" : "unusable")}, the server "
-                    + (server ?? "nothing"));
+        /// <summary>Logs, once a skill, one Decal has differently from the client, or has nothing (or Unusable) for.</summary>
+        public static void Note(int skill, int? client, int? decal, string server) {
+            if (((decal ?? 0) == 0 || (client != null && client != decal)) && noted.Add(skill)) {
+                PluginCore.LogFile($"[skills] {skill}: training {client?.ToString() ?? "none"} by the client, "
+                    + $"{decal?.ToString() ?? "none"} by Decal, {server ?? "none"} by the server");
             }
         }
 

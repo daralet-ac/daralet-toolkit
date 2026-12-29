@@ -75,6 +75,9 @@ namespace DaraletPlayer.Ui {
                 // STypeAttribute2nd numbers the maximums 1, 3 and 5; Decal's vitals are 2, 4 and 6, as are its
                 // VitalType's current values
                 var stype = (uint)type - 1;
+                // Decal's XP spent stays as it was at login, so every raise asked the first one's price
+                var client = ClientVital.Read(character.Id, stype);
+                var plain = client?.Base ?? vital.Base;
                 // the client's own maximum, buffs and all (VitalType.MaximumHealth is one below CurrentHealth), as the
                 // game's panel shows it: CharacterFilter.EffectiveVital gave the unbuffed base
                 var max = actions.Vital[(VitalType)((int)type - 1)];
@@ -84,12 +87,12 @@ namespace DaraletPlayer.Ui {
                     Name = type.ToString(),
                     Icon = new IconLayers(0, VitalIcons[type], 0),
                     Value = max,
-                    Base = vital.Base,
+                    Base = plain,
                     ValueText = $"{current}/{max}",
-                    Spent = (long)(uint)vital.XP,
+                    Spent = client?.Spent ?? (uint)vital.XP,
                     Table = ClientTraining.Vitals,
                     Raise = xp => ClientTraining.RaiseVital(stype, xp),
-                    Tip = $"Base maximum {vital.Base}, from your attributes and what you've raised it.",
+                    Tip = $"Base maximum {plain}, from your attributes and what you've raised it.",
                 });
             }
 
@@ -114,27 +117,32 @@ namespace DaraletPlayer.Ui {
             var types = SkillTypes(out var retail);
 
             foreach (var type in types.Union((trades ?? new List<RecipeSkillInfo>()).Select(t => (CharFilterSkillType)t.Skill))) {
+                var client = ClientSkills.Read(character.Id, (int)type);
                 var info = ClientSkills.Get(character, (int)type);
                 var trade = feed.Recipes?.Skill((int)type);
 
                 // from Decal's own list, a retired skill the character's description didn't have
-                if (retail && info == null && trade == null) {
+                if (retail && client == null && info == null && trade == null) {
                     continue;
                 }
 
                 var decal = (int?)info?.Training;
-                var standing = SkillStanding.Of(decal, trade?.Training);
-                var known = SkillStanding.DecalKnows(decal, standing);
+                // the client's own first, as the game's panel shows it: Decal had a specialized Bow as Unusable
+                var local = client?.Training ?? decal;
+                var standing = SkillStanding.Of(local, trade?.Training);
+                var known = SkillStanding.Knows(local, standing);
                 // TrainingType has SkillStanding's numbers
                 var training = (TrainingType)standing;
-                ClientSkills.Note((int)type, decal, trade?.Training);
+                ClientSkills.Note((int)type, client?.Training, decal, trade?.Training);
 
                 var stype = (uint)type;
                 var raised = standing >= SkillStanding.Trained;
                 var skill = SkillBase(type);
                 var icon = skill?.IconId ?? 0;
                 var name = !string.IsNullOrEmpty(skill?.Name) ? skill.Name : trade?.Name ?? info?.Name ?? $"Skill {(int)type}";
-                var value = known ? ClientSkills.Effective(character, (int)type, info) : trade?.Level ?? 0;
+                var value = !known ? trade?.Level ?? 0
+                    : client?.Value ?? ClientSkills.Effective(character, (int)type, info);
+                var plain = !known ? value : client?.Base ?? info.Base;
                 var valued = standing != SkillStanding.Unusable && (known || trade != null);
 
                 groups[training].Add(new StatRow {
@@ -142,17 +150,17 @@ namespace DaraletPlayer.Ui {
                     Name = name,
                     Icon = icon == 0 ? null : new IconLayers(0, icon < 0x01000000 ? icon | 0x06000000 : icon, 0),
                     Value = value,
-                    Base = known ? info.Base : value,
+                    Base = plain,
                     ValueText = valued ? null : "-",
-                    Spent = known ? (long)(uint)info.XP : 0,
-                    // without Decal the XP spent isn't known, so nor is what a raise costs
+                    Spent = known ? client?.Spent ?? (uint)info.XP : 0,
+                    // from the server alone the XP spent isn't known, so nor is what a raise costs
                     Table = !known ? null : training == TrainingType.Specialized ? ClientTraining.SpecializedSkills
                         : training == TrainingType.Trained ? ClientTraining.TrainedSkills : null,
                     Raise = raised && known ? xp => ClientTraining.RaiseSkill(stype, xp) : (Func<long, bool>)null,
                     Untrained = !raised,
                     Skill = type,
                     TrainCost = skill?.TrainedCost ?? 0,
-                    Tip = $"{name}: {training}{(known ? $", base {info.Base}" : "")}."
+                    Tip = $"{name}: {training}{(known ? $", base {plain}" : "")}."
                         + (string.IsNullOrEmpty(skill?.Description) ? "" : "\n\n" + skill.Description),
                 });
             }

@@ -48,15 +48,16 @@ namespace DaraletPlayer.Ui {
 
         private static void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
-                if (e.Message.Type != AetheriaFlags.PrivateUpdateInt) {
+                if (e.Message.Type != AetheriaFlags.PrivateUpdateInt && e.Message.Type != AetheriaFlags.PublicUpdateInt) {
                     return;
                 }
 
-                var flags = AetheriaFlags.Read(e.Message.RawData);
+                var me = CoreManager.Current.CharacterFilter.Id;
+                var flags = AetheriaFlags.Read(e.Message.RawData, me);
 
                 if (flags.HasValue) {
                     updated = flags;
-                    updatedFor = CoreManager.Current.CharacterFilter.Id;
+                    updatedFor = me;
                     PluginCore.LogFile($"[aetheria] sigil slots now {flags.Value}");
                 }
             }

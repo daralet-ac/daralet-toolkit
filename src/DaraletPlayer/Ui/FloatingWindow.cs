@@ -534,7 +534,9 @@ namespace DaraletPlayer.Ui {
                     style.WindowPadding = padding.Value;
                 }
 
-                if (bringToFront) {
+                // not while the mouse holds something: ImGui lets go of it when another window takes the focus, so the
+                // Appraisal window following the selection stopped the press that selected an item from dragging it
+                if (bringToFront && !(ImGui.IsAnyItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left))) {
                     ImGui.SetNextWindowFocus();
                     bringToFront = false;
                 }
