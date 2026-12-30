@@ -304,20 +304,30 @@ namespace DaraletPlayer.Ui {
             PluginCore.LogFile($"[vendor] 0x{id:X8} let go over the window: on the sell list");
         }
 
-        /// <summary>Picks an item as the game's buttons want it: the game's selection, with this many on its stack bar.</summary>
-        private static bool Pick(int id, int amount) {
+        /// <summary>Picks an item as the game's buttons want it: the game's selection.</summary>
+        private static bool Pick(int id) {
             var actions = CoreManager.Current.Actions;
 
-            if (amount > 1) {
-                StackSplit.SetAmount(id, amount);
-            }
-            else if (actions.CurrentSelection != id) {
+            if (actions.CurrentSelection != id) {
                 actions.SelectItem(id);
             }
 
             if (actions.CurrentSelection != id) {
                 PluginCore.LogFile($"[vendor] 0x{id:X8} couldn't be selected (the selection is 0x{actions.CurrentSelection:X8})");
                 return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Picks an item of the vendor's to Buy or Add to List: this many of it, for one sold by the stack.</summary>
+        private static bool PickStock(VendorStockItem item, int amount) {
+            if (!Pick(item.Id)) {
+                return false;
+            }
+
+            if (item.Stacks) {
+                ClientVendor.SetBuyAmount(item.Id, Math.Max(1, amount));
             }
 
             return true;

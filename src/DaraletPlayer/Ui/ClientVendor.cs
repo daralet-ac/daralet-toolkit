@@ -47,6 +47,20 @@ namespace DaraletPlayer.Ui {
         /// <summary>A UIElement_ListBox's number of entries (as ClientElements reads a container's lists).</summary>
         private const int ListCount = 0x610;
 
+        private const int GetWeenieObject = 0x5583F0;
+
+        /// <summary>VendorItemsUI's own "this many of the item": its stack size, and its value to match.</summary>
+        private const int SetShopStack = 0x4C1110;
+
+        /// <summary>A weenie's value, stack size and largest stack.</summary>
+        private const int WeenieValue = 0xD4;
+        private const int WeenieStack = 0xF8;
+        private const int WeenieMaxStack = 0xFC;
+
+        /// <summary>The split size and the stack it's out of, which the game's Buy and Add to List read.</summary>
+        private const int SplitSize = 0x81D7EC;
+        private const int SplitStack = 0x81D7F0;
+
         private static bool broken;
 
         public static bool Broken => broken;
@@ -122,6 +136,30 @@ namespace DaraletPlayer.Ui {
                 PluginCore.LogFile($"[vendor] button 0x{button:X8}, selection 0x{before:X8} (0x"
                     + $"{CoreManager.Current.Actions.CurrentSelection:X8} after), buy list {Count(ui, BuyList)}, sell list "
                     + $"{Count(ui, SellList)}, window 0x{(uint)ui:X8}");
+                return true;
+            });
+        }
+
+        /// <summary>
+        /// How many of the selected shop item Buy and Add to List are to take. Both read the split size, but only for an
+        /// item whose own stack is over one, and the server sends shop items as one: the game raises that to the largest
+        /// stack only as it lists them (VendorItemsUI::UpdateItemsList), and its window only lists the kind its menu
+        /// shows. So anything else (arrows, say) was bought one at a time. Set as the game sets it, then the split size.
+        /// </summary>
+        public static unsafe void SetBuyAmount(int id, int amount) {
+            Try("amount", () => {
+                var weenie = ((delegate* unmanaged[Cdecl]<uint, byte*>)GetWeenieObject)(unchecked((uint)id));
+
+                if (weenie == null || *(uint*)(weenie + WeenieMaxStack) <= 1) {
+                    return false;
+                }
+
+                var had = *(int*)(weenie + WeenieStack);
+                ((delegate* unmanaged[Stdcall]<void*, int, void>)SetShopStack)(weenie, amount);
+                *(int*)SplitSize = amount;
+                *(int*)SplitStack = amount;
+                PluginCore.LogFile($"[vendor] 0x{id:X8}: {amount} to buy (its stack was {had}, largest "
+                    + $"{*(int*)(weenie + WeenieMaxStack)}, value now {*(int*)(weenie + WeenieValue)})");
                 return true;
             });
         }

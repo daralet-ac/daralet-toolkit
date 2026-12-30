@@ -19,27 +19,27 @@ namespace DaraletPlayer.Ui {
                         BuyNow(item);
                     }
 
-                    if (ImGui.MenuItem("Add to List") && Pick(item.Id, item.Stacks ? Math.Max(1, amount) : 1)) {
+                    if (ImGui.MenuItem("Add to List") && PickStock(item, amount)) {
                         ClientVendor.Click(ClientVendor.AddToList);
                     }
 
                     break;
                 case SlotKind.Buying:
-                    if (ImGui.MenuItem("Buy Item") && Pick(item.Id, 1)) {
+                    if (ImGui.MenuItem("Buy Item") && Pick(item.Id)) {
                         ClientVendor.Click(ClientVendor.BuyItem);
                     }
 
-                    if (ImGui.MenuItem("Clear Item") && Pick(item.Id, 1)) {
+                    if (ImGui.MenuItem("Clear Item") && Pick(item.Id)) {
                         ClientVendor.Click(ClientVendor.ClearBuyItem);
                     }
 
                     break;
                 case SlotKind.Selling:
-                    if (ImGui.MenuItem("Sell Item") && Pick(item.Id, 1)) {
+                    if (ImGui.MenuItem("Sell Item") && Pick(item.Id)) {
                         ClientVendor.Click(ClientVendor.SellItem);
                     }
 
-                    if (ImGui.MenuItem("Clear Item") && Pick(item.Id, 1)) {
+                    if (ImGui.MenuItem("Clear Item") && Pick(item.Id)) {
                         ClientVendor.Click(ClientVendor.ClearSellItem);
                     }
 
@@ -52,7 +52,7 @@ namespace DaraletPlayer.Ui {
 
         /// <summary>Buys one of the vendor's items now (as many as the count, for one sold by the stack): the game's Buy.</summary>
         private void BuyNow(VendorStockItem item) {
-            if (Pick(item.Id, item.Stacks ? Math.Max(1, amount) : 1)) {
+            if (PickStock(item, amount)) {
                 ClientVendor.Click(ClientVendor.Buy);
             }
         }

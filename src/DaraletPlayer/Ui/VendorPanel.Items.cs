@@ -12,7 +12,7 @@ namespace DaraletPlayer.Ui {
     /// The Items tab, as the game's (page 0x100000BC): a kind of item to show (0x100000BF, VendorItemsUI's type menu, here
     /// the kinds the vendor has, VendorPrices.Kinds), the items (0x100000BD, here wrapping to the window's width), the
     /// picked one's name and what it costs and what you have (0x100000C0, 0x100000C1), and Buy and Add to List (0x100000C2,
-    /// 0x100000C3). A stack's count is the game's stack bar's, which both buttons read, so it's set first (StackSplit).
+    /// 0x100000C3). A stack's count is set on the game's item first (ClientVendor.SetBuyAmount).
     /// A double-click buys, a right-click has the item's menu (VendorPanel.Menu.cs). The items are VendorStock's, read
     /// once a list, and only the rows in sight are drawn: a vendor with thousands of items hung the game.
     /// </summary>
@@ -174,7 +174,7 @@ namespace DaraletPlayer.Ui {
 
                 if (Slot($"##vendor-item-{each.Id}", each, each.Id == selection, 0, SlotKind.Stock,
                     "Click to pick it, double-click to buy it, right-click for more.", out var doubleClicked)) {
-                    Pick(each.Id, 1);
+                    Pick(each.Id);
                 }
 
                 if (doubleClicked) {
@@ -193,7 +193,7 @@ namespace DaraletPlayer.Ui {
             Widgets.Tip("Buys the picked item now, as the game's Buy does (as many as the count below, for one sold by the "
                 + "stack). Double-clicking an item does the same.");
 
-            if (BigButton("vendor-add", "Add to List", retail, has) && Pick(picked.Id, picked.Stacks ? amount : 1)) {
+            if (BigButton("vendor-add", "Add to List", retail, has) && PickStock(picked, amount)) {
                 ClientVendor.Click(ClientVendor.AddToList);
             }
 
@@ -206,7 +206,7 @@ namespace DaraletPlayer.Ui {
                     amount = Math.Max(1, Math.Min(10000, amount));
                 }
 
-                Widgets.Tip("How many to buy or add, for an item sold by the stack: the game's stack bar's count.");
+                Widgets.Tip("How many to buy or add, for an item sold by the stack.");
             }
         }
     }

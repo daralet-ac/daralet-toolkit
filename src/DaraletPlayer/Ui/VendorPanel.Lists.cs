@@ -158,7 +158,7 @@ namespace DaraletPlayer.Ui {
 
                 if (Slot($"##vendor-entry-{entry.Id}-{i}", item, entry.Id == selection, entry.Amount,
                     selling ? SlotKind.Selling : SlotKind.Buying, how, out _)) {
-                    Pick(entry.Id, 1);
+                    Pick(entry.Id);
                 }
 
                 // one the plugin can't name still shows it's there, and can be picked for Clear Item

@@ -468,17 +468,22 @@ namespace DaraletPlayer.Ui {
             }
 
             var item = CoreManager.Current.WorldFilter[itemId];
-            var merge = item != null && target.Name == ShownName(item) && (target.Stack > 1 || StackText.FromDecal(item.Values(LongValueKey.StackCount, 1)) > 1);
+            // two single arrows are stacks too, so it's the largest stack that says, not how many there are now
+            var room = item != null && itemId != target.Id && target.Name == ShownName(item)
+                ? item.Values(LongValueKey.StackMax, 0) - Math.Max(1, target.Stack)
+                : 0;
             var amount = StackSplit.Amount(itemId);
 
-            if (amount > 0 && merge) {
-                StackSplit.Merge(itemId, target.Id, amount);
+            if (room > 0) {
+                // onto that very stack, and only what it has room for: Decal's MoveItem picks a stack of its own
+                var moved = amount > 0 ? amount : StackSplit.StackOf(itemId);
+                StackSplit.Merge(itemId, target.Id, Math.Min(room, moved));
             }
             else if (amount > 0) {
                 StackSplit.ToContainer(itemId, target.Container, target.Slot, amount);
             }
             else {
-                CoreManager.Current.Actions.MoveItem(itemId, target.Container, target.Slot, merge);
+                CoreManager.Current.Actions.MoveItem(itemId, target.Container, target.Slot, false);
             }
 
             SnapshotSoon();

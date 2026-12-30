@@ -1398,6 +1398,13 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   two frames later (`PressAll`, `StepPressAll`), logging the page's slots and the list's count. Each click logs both lists'
   counts, and each change of a list as the plugin reads it (`[vendor] buy list as read`); an entry the plugin can't name
   shows a "?". `[vendor]` lines in log.txt. Untested in the game when written.
+  **Buying by the stack:** the game's Buy and Add to List read the split size (`0x81D7EC`) only for an item whose client
+  stack is over one, else take one. The server sends shop items as one; the client raises that to the largest stack only
+  as it lists them (`VendorItemsUI::UpdateItemsList`), and lists only the kind its menu shows, so arrows and the like
+  were bought one at a time. `ClientVendor.SetBuyAmount` sets the stack as the game does (`0x4C1110(weenie, amount)`,
+  stdcall, value to match) and the split size before each click; Decal's `SelectedStackCount` isn't relied on there.
+  The Inventory lists merge a stack dropped on one like it by its largest stack, not its count: two single arrows were
+  reordered instead. Untested in the game when written.
   A vendor paid in an item (Gelidite Relics, venom sacs) says so only in the server's own message (0x0062,
   `Feed/VendorMessage.cs`): the item's class id and plural name (`VendorCurrency`), and how many items it lists, so an
   empty shop can say so (`VendorPanel.Currency.cs`). What you have is counted in your packs (`HotbarItems.CountOf`), not
