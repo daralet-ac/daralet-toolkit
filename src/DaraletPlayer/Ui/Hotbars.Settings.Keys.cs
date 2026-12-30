@@ -11,7 +11,11 @@ namespace DaraletPlayer.Ui {
     internal partial class Hotbars {
         private void RenderKeys(HotbarWindow window, HotbarBar bar) {
             Widgets.TextDisabled("Click a slot below, then press its key. Right-click one to clear it.");
-            Widgets.TextColored(Colors.Warning, "The game hears these keys too: pick ones it doesn't use.");
+
+            if (!settings.Data.HotbarKeysOnly) {
+                Widgets.TextColored(Colors.Warning, "The game hears these keys too: pick ones it doesn't use.");
+            }
+
             ImGui.Spacing();
 
             RenderKeyGrid(window, bar);

@@ -34,6 +34,7 @@ namespace DaraletPlayer.Ui {
 
             MakeWindows();
             settings.Swapped += Settings_Swapped;
+            CoreManager.Current.WindowMessage += Core_WindowMessage;
         }
 
         private void MakeWindows() {
@@ -102,7 +103,7 @@ namespace DaraletPlayer.Ui {
             frame = now;
             GameDrag.Update();
             SpellDrag.Update();
-            ItemUser.RenderCursor();
+            ItemUser.Render();
 
             if (moving != null && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) {
                 moving = null;
@@ -248,6 +249,7 @@ namespace DaraletPlayer.Ui {
         /// whatever had it; otherwise each bar shown with its hotkeys on uses the slots with it.
         /// </summary>
         private void ReadKeys() {
+            keysReadAt = DateTime.UtcNow;
             var pressed = Hotkeys.Pressed();
 
             if (pressed.Count == 0) {
@@ -335,6 +337,7 @@ namespace DaraletPlayer.Ui {
 
         public void Dispose() {
             settings.Swapped -= Settings_Swapped;
+            CoreManager.Current.WindowMessage -= Core_WindowMessage;
 
             try {
                 SpellDrag.Stop();

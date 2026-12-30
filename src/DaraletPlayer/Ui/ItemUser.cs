@@ -287,21 +287,11 @@ namespace DaraletPlayer.Ui {
             }
         }
 
-        /// <summary>Once a frame from each list: the reticle, and a bar saying what's being used, with On yourself and the like.</summary>
-        public static void Render() {
-            if (!Frame()) {
-                return;
-            }
-
-            RenderBar();
-            DrawReticle();
-        }
-
         /// <summary>
-        /// Once a frame from a window that isn't a list (a hotbar), so a wield or tool started there goes on with the
-        /// inventory closed.
+        /// Once a frame from each list and hotbar: the reticle, and a wield's next step, so one started from a hotbar goes on
+        /// with the inventory closed. It says nothing in the window: a line there pushed the whole inventory down.
         /// </summary>
-        public static void RenderCursor() {
+        public static void Render() {
             if (Frame()) {
                 DrawReticle();
             }
@@ -329,39 +319,6 @@ namespace DaraletPlayer.Ui {
             }
 
             return true;
-        }
-
-        private static void RenderBar() {
-            Widgets.TextColored(Colors.Info, $"Using the {toolName}: click what to use it on, here or in the world.");
-            Widgets.Tip("The tool works on what its kind allows, the game's own rules: the reticle under the mouse is the game's yellow one, and turns red over something it doesn't work on. Escape or right-click puts it down.");
-
-            if (UseRules.Targets(toolUsable, UsePlace.Self)) {
-                ImGui.SameLine();
-
-                if (ImGui.SmallButton("On yourself")) {
-                    var me = CoreManager.Current.CharacterFilter.Id;
-                    UseOn(me, (toolTargetType & UseRules.CreatureType) != 0);
-                }
-                Widgets.Tip($"Uses the {toolName} on you.");
-            }
-
-            var selection = WorldSelection();
-
-            if (selection != null) {
-                ImGui.SameLine();
-
-                if (ImGui.SmallButton($"On {selection.Name}##use-on-selection")) {
-                    UseOn(selection.Id, MayUseOn(selection.Id, UsePlace.Remote) || MayUseOn(selection.Id, UsePlace.Viewed));
-                }
-                Widgets.Tip($"Uses the {toolName} on what you have selected in the world.");
-            }
-
-            ImGui.SameLine();
-
-            if (ImGui.SmallButton("Cancel##use-cancel")) {
-                Cancel();
-            }
-            Widgets.Tip("Puts the tool down without using it. Escape or a right-click does the same.");
         }
 
         /// <summary>
@@ -430,25 +387,6 @@ namespace DaraletPlayer.Ui {
         private static bool CanUseOn(int target, UsePlace place) {
             var item = CoreManager.Current.WorldFilter[target];
             return item != null && UseRules.CanTarget(toolUsable, toolTargetType, ItemType(item), place);
-        }
-
-        /// <summary>What you have selected in the world, if the tool can be used on things there; null otherwise.</summary>
-        private static WorldObject WorldSelection() {
-            if (!UseRules.Targets(toolUsable, UsePlace.Remote) && !UseRules.Targets(toolUsable, UsePlace.Viewed)) {
-                return null;
-            }
-
-            var selected = CoreManager.Current.Actions.CurrentSelection;
-            var item = selected == 0 ? null : CoreManager.Current.WorldFilter[selected];
-            var me = CoreManager.Current.CharacterFilter.Id;
-
-            if (item == null || selected == me) {
-                return null;
-            }
-
-            // something you carry is picked from the lists instead
-            var carried = item.Values(LongValueKey.Container, 0) != 0 || item.Values(LongValueKey.Wielder, 0) == me;
-            return carried ? null : item;
         }
 
         private static UseKind KindOf(WorldObject item) {

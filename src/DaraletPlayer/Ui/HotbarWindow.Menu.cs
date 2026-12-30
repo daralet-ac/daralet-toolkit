@@ -211,7 +211,7 @@ namespace DaraletPlayer.Ui {
             if (ImGui.MenuItem(key == null ? "Set hotkey..." : $"Change hotkey ({key.Label})...")) {
                 owner.StartCapture(this, spot.Row, spot.Col);
             }
-            Widgets.Tip("Press a key (with Ctrl, Shift or Alt if you like) to use this slot with it, on whichever page is showing. Escape cancels. A key used elsewhere moves here. The game still hears the key too, so pick one it doesn't use, or unbind it in the game's keymap.");
+            Widgets.Tip("Press a key (with Ctrl, Shift or Alt if you like) to use this slot with it, on whichever page is showing. Escape cancels. A key used elsewhere moves here.");
 
             if (key != null && ImGui.MenuItem("Clear hotkey")) {
                 Bar.SetKey(spot.Row, spot.Col, null);

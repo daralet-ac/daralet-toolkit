@@ -236,6 +236,9 @@ namespace DaraletPlayer {
         /// <summary>A healing, stamina or mana kit on a hotbar is used on you at once, with no target to pick.</summary>
         [DataMember(Name = "oneClickHeal")] public bool OneClickHeal;
 
+        /// <summary>A key that uses a hotbar slot doesn't reach the game too (its spell bar has 1 to 9 while casting).</summary>
+        [DataMember(Name = "hotbarKeysOnly")] public bool HotbarKeysOnly;
+
         /// <summary>The Salvage window opens when the game's salvage panel does (you used an Ust in the game).</summary>
         [DataMember(Name = "salvageOpensWithGame")] public bool SalvageOpensWithGame;
 
@@ -605,6 +608,7 @@ namespace DaraletPlayer {
             };
             SharedWindowTabs = true;
             OneClickHeal = true;
+            HotbarKeysOnly = true;
             SalvageOpensWithGame = true;
             UstOpensSalvageWindow = true;
             InventoryHotbarMarks = true;

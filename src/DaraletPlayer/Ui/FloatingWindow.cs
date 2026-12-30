@@ -760,6 +760,7 @@ namespace DaraletPlayer.Ui {
 
                 // the move or resize cursor through a drag, which Windows and ImGui would otherwise take away
                 CursorKeeper.KeepWhileHeld();
+                KeyReleases.LeaveToGameWhileHeld();
                 TrackResizePress();
                 NoteBox();
             }

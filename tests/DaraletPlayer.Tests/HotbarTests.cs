@@ -358,6 +358,25 @@ namespace DaraletPlayer.Tests {
         }
 
         [TestMethod]
+        public void ABarUsesOnlyItsFilledSlotsKeysAndPageKeys() {
+            var bar = new HotbarData().Bars[0];
+            bar.Pages = 2;
+            bar.SetKey(0, 0, new HotkeyBinding(0x31));
+            bar.SetKey(0, 1, new HotkeyBinding(0x32));
+            bar.NextPageKey = new HotkeyBinding(0x70);
+            bar.Put(Me, 0, 0, 0, Item(1));
+
+            Assert.IsTrue(bar.Uses(Me, 0x31, false, false, false));
+            Assert.IsFalse(bar.Uses(Me, 0x31, false, true, false), "Shift+1 is another key");
+            Assert.IsFalse(bar.Uses(Me, 0x32, false, false, false), "an empty slot's key is the game's");
+            Assert.IsFalse(bar.Uses("Alt", 0x31, false, false, false), "another character's slot is empty");
+            Assert.IsTrue(bar.Uses(Me, 0x70, false, false, false), "a page key");
+
+            bar.TurnPage(1);
+            Assert.IsFalse(bar.Uses(Me, 0x31, false, false, false), "empty on this page");
+        }
+
+        [TestMethod]
         public void ALayoutWithoutItemsLeavesTheLoadersOwn() {
             var layout = HotbarLayout.Make("Bare", new HotbarData(), null, Me, withItems: false);
             var data = new HotbarData();

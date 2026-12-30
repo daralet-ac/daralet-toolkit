@@ -8,8 +8,8 @@ using ImGuiNET;
 namespace DaraletPlayer.Ui {
     /// <summary>
     /// The keys pressed since the last frame, read from Windows (GetAsyncKeyState) rather than from ImGui, which only hears
-    /// keys while one of its windows wants them. A plugin can't keep a key from the game: a hotkey the game uses for
-    /// something too does both, so the tooltips say to pick keys the game doesn't use, or unbind them in its keymap.
+    /// keys while one of its windows wants them. The game hears them too, unless the message is
+    /// eaten: the hotbars do that for theirs (Hotbars.GameKeys.cs).
     /// </summary>
     internal static class Hotkeys {
         [DllImport("user32.dll")]

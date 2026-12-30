@@ -101,6 +101,8 @@ namespace DaraletPlayer.Ui {
 
             Section("Using");
             Check("One-click Heal", ref settings.Data.OneClickHeal, "Clicking a healing, stamina or mana kit on a hotbar (or pressing its key) uses it on you at once, instead of asking you to pick yourself. A kit's slot set to Your selection or Pick each time (in its right-click menu, Use on) still does that, to heal someone else.");
+            Check("Keep keys from the game", ref settings.Data.HotbarKeysOnly, "A hotbar slot's key does nothing else in the "
+                + "game. Turn it off to have the key work the game's spell bar or shortcuts too.");
 
             // the same setting as the Config tab's Client UI Override has
             var first = true;

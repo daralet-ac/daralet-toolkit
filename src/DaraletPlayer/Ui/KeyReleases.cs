@@ -76,6 +76,17 @@ namespace DaraletPlayer.Ui {
             return ImGui.GetCurrentContext() != IntPtr.Zero && ImGui.GetIO().WantCaptureKeyboard;
         }
 
+        /// <summary>
+        /// Leaves the keyboard to the game while the mouse is held on a plugin window, so you can move while dragging an
+        /// item, from the main window's and every FloatingWindow's draw: ImGui would take it for the item held, and UB keep
+        /// every key from the game. A text box still has it. It counts for ImGui's next frame only, so it's asked each one.
+        /// </summary>
+        public static void LeaveToGameWhileHeld() {
+            if (started && ImGui.IsMouseDown(ImGuiMouseButton.Left) && !ImGui.GetIO().WantTextInput) {
+                ImGui.SetNextFrameWantCaptureKeyboard(false);
+            }
+        }
+
         private static void Core_WindowMessage(object sender, WindowMessageEventArgs e) {
             try {
                 switch (e.Msg) {

@@ -284,6 +284,19 @@ namespace DaraletPlayer.Feed {
             return Keys.FirstOrDefault(k => k.Row == row && k.Col == col && k.Binding?.IsSet == true)?.Binding;
         }
 
+        /// <summary>
+        /// Whether pressing this does something on the bar: turns its page, or uses a slot with something in it on the page
+        /// showing.
+        /// </summary>
+        public bool Uses(string character, int key, bool ctrl, bool shift, bool alt) {
+            if (NextPageKey?.Matches(key, ctrl, shift, alt) == true || PreviousPageKey?.Matches(key, ctrl, shift, alt) == true) {
+                return true;
+            }
+
+            return Keys.Any(k => k.Binding?.Matches(key, ctrl, shift, alt) == true && k.Row < Rows && k.Col < Columns
+                && At(character, Page, k.Row, k.Col) != null);
+        }
+
         /// <summary>Sets a place's hotkey (null or an unset one clears it). Callers free the key elsewhere first (Forget).</summary>
         public void SetKey(int row, int col, HotkeyBinding binding) {
             Keys.RemoveAll(k => k.Row == row && k.Col == col);

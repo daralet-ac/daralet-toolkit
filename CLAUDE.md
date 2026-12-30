@@ -134,6 +134,9 @@ dotnet test tests/DaraletPlayer.Tests/DaraletPlayer.Tests.csproj
   `KeyReleases` notes each key the game saw go down (judged by UB's own rule, not by whether Decal's handler sees the
   message, since the order of Decal's handlers isn't promised), and posts the game a WM_KEYUP for one Windows says has been
   up for 150ms without the game hearing it, once ImGui no longer wants the keyboard. `[keys]` lines in log.txt.
+  And while the left button is held with no text box typed in, `KeyReleases.LeaveToGameWhileHeld` leaves the keyboard to
+  the game (`ImGui.SetNextFrameWantCaptureKeyboard(false)`, each frame), so you can move while dragging an item.
+  Untested in the game when written.
 - **Putting ImGui's cursor back after drawing out of place asserts** ("Code uses SetCursorPos()/SetCursorScreenPos() to
   extend window/parent boundaries"), in a dialog over the game, if nothing is drawn after it. Move it to one item gap
   above where it was and draw `ImGui.Dummy(Vector2.Zero)`, which lands it there (`CombatLogTab.DrawCopy`). The same goes
@@ -607,7 +610,7 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   A kit's use flags name only a target that isn't you (in the game you select or pick yourself), so Auto never puts one
   on you; **One-click Heal** (`SettingsData.OneClickHeal`, on by default) sends any kit (`ItemUser.IsKit`: Decal's
   `HealingKit`, the server's Healer, whichever vital) to you at once, unless its slot says Your selection or Pick.
-  `ItemUser.RenderCursor`, from every bar, keeps a wield's steps and the reticle going with the inventory closed. A
+  `ItemUser.Render`, from every bar and list, keeps a wield's steps and the reticle going with the inventory closed. A
   slot's right-click menu also carries the window's Lock, size, background and Hide (`FloatingWindow.RenderMenuItems`),
   since a bar is all items and the window's own menu doesn't open over items. Bars use less window padding
   (`FloatingWindow`'s `padding`, set and put back like the border).
@@ -620,8 +623,12 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   **Hotkeys** are a key per place (row and column, whichever page shows), page keys, and Bind keys (hover and press).
   They're read from Windows (`GetAsyncKeyState`, every bindable key, once a frame from `Hotbars.Frame`), not ImGui, which
   only hears keys while it wants them; they fire only with the game's window in front, the chat bar not active
-  (`Actions.ChatState`) and no ImGui text box typed in, and a hidden bar's keys do nothing. A plugin can't keep a key from
-  the game, so the tooltips say to pick keys it doesn't use. One key does one thing (`HotbarData.Forget`).
+  (`Actions.ChatState`) and no ImGui text box typed in, and a hidden bar's keys do nothing. **Keep keys from the
+  game** (`HotbarKeysOnly`, on to start, under Using; `Hotbars.GameKeys.cs`) eats the key message (`e.Eat`) for a page key
+  or a slot with something in it, so the game doesn't act on it too: its keymap gives 1 to 9 to its spell bar in
+  spellcasting mode, so a kit on 2 also tried to cast. A player reported One-click Heal taking them out of combat, in
+  spell mode only (December 2026); this is a guess at why. Mouse buttons aren't kept. Untested in the
+  game when written. One key does one thing (`HotbarData.Forget`).
   **Cooldowns:** an item's cooldown group and length are `SharedCooldown` (PropertyInt 280) and `CooldownDuration`
   (PropertyFloat 167), which only an appraisal sends (the first look asks, `Actions.RequestId`); Decal keeps them by
   number. A running cooldown is an enchantment on the player whose spell id is `0x8000 | group`
@@ -1778,9 +1785,9 @@ leave nulls out (`PlayerUiProtocol.BuildMessages(..., omitNulls: true)`): each i
   caster's `SourceWieldedTargetRemote` only once wielded, so a caster in a pack is wielded) turns the mouse into a reticle (drawn on the foreground draw list: a plugin can't change the
   game's cursor), and the next item clicked in any list gets it (`Actions.ApplyItem`). Anything else is `UseItem`. A target
   must be in a place the flags allow (worn = Wielded, packs = Contained, the open bank = Viewed, the tool itself = ObjSelf)
-  and of a kind its TargetType has (`TargetType & ItemType`, the server's own check in `HandleActionUseWithTarget`); the
-  bar above the list adds "On yourself" (Self) and "On <selection>" (Remote or Viewed). A click outside every plugin
-  window picks a target in the world (a door or chest for a key or lockpick: `ItemUser.World.cs`): the click reaches the
+  and of a kind its TargetType has (`TargetType & ItemType`, the server's own check in `HandleActionUseWithTarget`). Nothing
+  is written above the list meanwhile: a line there pushed the inventory down (the user's call, December 2026). A click outside
+  every plugin window picks a target in the world (a door or chest for a key or lockpick: `ItemUser.World.cs`): the click reaches the
   game, which selects what's under it, and that's the target. The selection is cleared as the button goes down (unless
   the press already changed it), so a click on what's already selected still counts and a click on nothing leaves the
   tool up; a drag puts the old selection back. No click is posted, as `WorldDrop` does: one straight after the player's

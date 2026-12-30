@@ -240,6 +240,8 @@ namespace DaraletPlayer.Ui {
                 ImGui.SetWindowFontScale(settings.Data.ClampedTextScale);
                 Widgets.TextScale = settings.Data.ClampedTextScale;
 
+                KeyReleases.LeaveToGameWhileHeld();
+
                 // a drag from the game's pack let go over this window mustn't drop the item on the ground
                 GameDrag.Cover();
 
