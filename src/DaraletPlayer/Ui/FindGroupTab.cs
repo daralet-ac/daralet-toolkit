@@ -253,7 +253,7 @@ namespace DaraletPlayer.Ui {
                 "What the fellowship wants more players for. Green: you fit it.",
                 "Its leader.",
                 "How many are in it, of 9.",
-                "Its members' lowest and highest level.",
+                "The capstone's level if it names one, otherwise its members' lowest and highest.",
                 "How long it's been looking.",
                 null);
 
@@ -322,7 +322,7 @@ namespace DaraletPlayer.Ui {
             Widgets.HeadersRow(
                 "What they're looking for a group for. Green: your fellowship's lfm would take them.",
                 "Who's looking.",
-                "Their level.",
+                "The capstone's level if they named one, otherwise theirs.",
                 "How long they've been looking.",
                 null);
 
